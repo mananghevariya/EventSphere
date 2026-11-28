@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-serif-sc: 'Playfair Display SC', Georgia, serif;
+  --font-script: 'Pinyon Script', cursive;
+  --color-beige: #f6f4f2;
+  --color-cream: #f4e9d2;
+  --color-ink: #232323;
+  --color-vermilion: #da352b;
+  --color-espresso: #0e0805;
+  --color-gold: #d4a55b;
+  --color-champagne: #f2d9a1;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #f6f4f2;
+    color: #232323;
+    scroll-behavior: auto;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #f6f4f2;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #da352b, #d4a55b);
+  border-radius: 9999px;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-editorial-sc {
+  font-family: var(--font-serif-sc);
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+@keyframes marquee-left {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes marquee-right {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0%); }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 36s linear infinite;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marquee-right 42s linear infinite;
+}
+
+.group:hover .animate-marquee-left,
+.group:hover .animate-marquee-right {
+  animation-play-state: paused;
+}
