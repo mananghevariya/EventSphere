@@ -12,6 +12,7 @@ import {
   UserCircle2,
   Sparkles,
   Heart,
+  KeyRound,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -136,13 +137,21 @@ export default function Navbar() {
               <Link
                 to="/profile"
                 className="bg-white border border-[#232323]/15 hover:border-[#da352b]/50 px-3.5 py-1.5 rounded-full flex items-center gap-2.5 transition-colors shadow-xs"
-                title="Edit Profile"
+                title="Profile & Security"
               >
                 <UserCircle2 className="w-5 h-5 text-[#da352b]" />
                 <div className="leading-tight">
                   <p className="text-xs font-bold text-[#232323]">{user.name}</p>
                   <p className="text-[10px] uppercase tracking-wider text-[#8a6220] font-semibold">{user.role}</p>
                 </div>
+              </Link>
+              <Link
+                to="/profile#security"
+                className="p-2.5 rounded-full bg-[#f4e9d2] border border-[#232323]/15 hover:bg-[#da352b] hover:text-white text-[#232323] transition-colors"
+                title="Change / Reset Password"
+                aria-label="Reset Password"
+              >
+                <KeyRound className="w-4 h-4" />
               </Link>
               <button
                 onClick={() => {
@@ -213,13 +222,22 @@ export default function Navbar() {
               );
             })}
             {user && (
-              <Link
-                to="/profile"
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#232323] hover:bg-[#232323]/5"
-              >
-                <UserCircle2 className="w-4 h-4 text-[#8a6220]" />
-                My Profile
-              </Link>
+              <>
+                <Link
+                  to="/profile"
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#232323] hover:bg-[#232323]/5"
+                >
+                  <UserCircle2 className="w-4 h-4 text-[#8a6220]" />
+                  My Profile
+                </Link>
+                <Link
+                  to="/profile#security"
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#232323] hover:bg-[#232323]/5"
+                >
+                  <KeyRound className="w-4 h-4 text-[#da352b]" />
+                  Change / Reset Password
+                </Link>
+              </>
             )}
             <div className="pt-2 border-t border-[#232323]/10">
               {user ? (

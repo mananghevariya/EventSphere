@@ -4,8 +4,10 @@ import { Lock, Eye, EyeOff, ArrowRight, CheckCircle2, AlertTriangle } from 'luci
 import toast from 'react-hot-toast';
 import api from '../utils/api';
 import { validatePassword } from '../utils/validation';
+import { useAuth } from '../context/AuthContext';
 
 export default function ResetPassword() {
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const token = searchParams.get('token') || '';
@@ -32,7 +34,7 @@ export default function ResetPassword() {
       const { data } = await api.post('/auth/reset-password', { token, newPassword });
       setDone(true);
       toast.success(data.message);
-      setTimeout(() => navigate('/auth'), 2000);
+      setTimeout(() => navigate(user ? '/profile' : '/auth'), 2000);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Reset failed or link expired');
     } finally {
@@ -51,22 +53,24 @@ export default function ResetPassword() {
               No reset token was found in this URL. Please request a fresh password reset link.
             </p>
             <Link
-              to="/auth"
+              to={user ? '/profile#security' : '/auth'}
               className="inline-block px-6 py-2.5 rounded-full bg-[#232323] text-white text-xs font-bold"
             >
-              Go to Sign In
+              {user ? 'Go to Profile & Security' : 'Go to Sign In'}
             </Link>
           </div>
         ) : done ? (
           <div className="text-center space-y-3">
             <CheckCircle2 className="w-10 h-10 text-emerald-700 mx-auto" />
             <h1 className="font-editorial font-bold text-2xl">Password Updated!</h1>
-            <p className="text-sm text-[#232323]/70">Redirecting you to Sign In...</p>
+            <p className="text-sm text-[#232323]/70">
+              {user ? 'Redirecting you to Profile & Security...' : 'Redirecting you to Sign In...'}
+            </p>
             <Link
-              to="/auth"
+              to={user ? '/profile' : '/auth'}
               className="inline-block px-6 py-2.5 rounded-full bg-[#232323] text-white text-xs font-bold"
             >
-              Sign In Now
+              {user ? 'Back to Profile' : 'Sign In Now'}
             </Link>
           </div>
         ) : (

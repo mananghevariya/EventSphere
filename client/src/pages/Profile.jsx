@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { User, Phone, Building2, Lock, Save, ShieldCheck, Eye, EyeOff } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { User, Phone, Building2, Lock, Save, ShieldCheck, Eye, EyeOff, Mail, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
@@ -7,6 +8,7 @@ import { normalizeIndianPhone, validateIndianPhone, validatePassword } from '../
 
 export default function Profile() {
   const { user, refreshUser } = useAuth();
+  const location = useLocation();
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(normalizeIndianPhone(user?.phone || ''));
   const [organizationName, setOrganizationName] = useState(user?.organizationName || '');
@@ -19,6 +21,14 @@ export default function Profile() {
   const [showNew, setShowNew] = useState(false);
   const [pwErrors, setPwErrors] = useState({});
   const [savingPassword, setSavingPassword] = useState(false);
+  const [sendingResetLink, setSendingResetLink] = useState(false);
+  const [resetLinkStatus, setResetLinkStatus] = useState(null);
+
+  useEffect(() => {
+    if (location.hash === '#security') {
+      document.getElementById('security')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [location.hash]);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -67,6 +77,23 @@ export default function Profile() {
       toast.error(err.response?.data?.message || 'Failed to update password');
     } finally {
       setSavingPassword(false);
+    }
+  };
+
+  const handleSendResetLink = async () => {
+    if (!user?.email) return;
+    setSendingResetLink(true);
+    setResetLinkStatus(null);
+    try {
+      const { data } = await api.post('/auth/forgot-password', { email: user.email });
+      setResetLinkStatus({ type: 'success', text: data.message });
+      toast.success(data.message);
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Could not send reset email';
+      setResetLinkStatus({ type: 'error', text: msg });
+      toast.error(msg);
+    } finally {
+      setSendingResetLink(false);
     }
   };
 
@@ -162,9 +189,9 @@ export default function Profile() {
             </button>
           </form>
 
-          <form onSubmit={handlePasswordChange} noValidate className="bg-white border border-[#232323]/12 rounded-2xl p-6 space-y-4 shadow-xs">
+          <form id="security" onSubmit={handlePasswordChange} noValidate className="bg-white border border-[#232323]/12 rounded-2xl p-6 space-y-4 shadow-xs">
             <h2 className="font-editorial font-bold text-xl text-[#232323] flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#8a6220]" /> Change Password
+              <ShieldCheck className="w-5 h-5 text-[#8a6220]" /> Change & Reset Password
             </h2>
 
             <div>
@@ -228,6 +255,31 @@ export default function Profile() {
             >
               {savingPassword ? 'Updating...' : 'Update Password'}
             </button>
+
+            <div className="pt-4 border-t border-[#232323]/10 space-y-2.5">
+              <p className="text-xs text-[#232323]/70">
+                Forgot current password? Send a one-click reset link to <span className="font-semibold text-[#232323]">{user?.email}</span>.
+              </p>
+              <button
+                type="button"
+                onClick={handleSendResetLink}
+                disabled={sendingResetLink}
+                className="w-full py-2.5 rounded-full bg-white border border-[#da352b]/35 hover:bg-[#da352b] hover:text-white text-[#da352b] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                {sendingResetLink ? 'Sending Reset Link...' : 'Email Password Reset Link'}
+              </button>
+              {resetLinkStatus && (
+                <p
+                  className={`text-xs font-semibold flex items-center gap-1.5 ${
+                    resetLinkStatus.type === 'success' ? 'text-emerald-700' : 'text-[#da352b]'
+                  }`}
+                >
+                  {resetLinkStatus.type === 'success' && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
+                  <span>{resetLinkStatus.text}</span>
+                </p>
+              )}
+            </div>
           </form>
         </div>
       </div>
