@@ -1,9 +1,23 @@
 const crypto = require('crypto');
+const dns = require('dns').promises;
 const User = require('../models/User');
 const { generateToken } = require('../middleware/auth');
 const { sendOtpEmail, sendPasswordResetEmail } = require('../services/emailService');
 
 const INDIAN_PHONE_REGEX = /^(?:\+91[\s-]?)?[6-9]\d{9}$/;
+const STRICT_EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+const hasValidMailDomain = async (email) => {
+  const domain = email.split('@')[1]?.toLowerCase();
+  if (!domain) return false;
+  if (domain === 'eventsphere.com') return true;
+  try {
+    const records = await dns.resolveMx(domain);
+    return Array.isArray(records) && records.length > 0;
+  } catch {
+    return false;
+  }
+};
 
 const hashSecret = (val) => crypto.createHash('sha256').update(String(val)).digest('hex');
 
@@ -56,8 +70,11 @@ exports.register = async (req, res, next) => {
     if (!name || name.trim().length < 2) {
       return res.status(400).json({ message: 'Name must be at least 2 characters' });
     }
-    if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+    if (!email || !STRICT_EMAIL_REGEX.test(email.trim())) {
       return res.status(400).json({ message: 'Please enter a valid email address' });
+    }
+    if (!(await hasValidMailDomain(email.trim()))) {
+      return res.status(400).json({ message: 'Email domain does not appear valid. Please check for typos.' });
     }
     if (!password || password.length < 6) {
       return res.status(400).json({ message: 'Password must be at least 6 characters' });
@@ -223,14 +240,17 @@ exports.resendOtp = async (req, res, next) => {
 exports.forgotPassword = async (req, res, next) => {
   try {
     const { email } = req.body;
-    if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+    if (!email || !STRICT_EMAIL_REGEX.test(email.trim())) {
       return res.status(400).json({ message: 'Please enter a valid email address' });
+    }
+    if (!(await hasValidMailDomain(email.trim()))) {
+      return res.status(400).json({ message: 'Email domain does not appear valid. Please check for typos.' });
     }
 
     const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) {
-      return res.json({
-        message: 'If an account exists with this email, a password reset link has been sent.',
+      return res.status(404).json({
+        message: 'No registered account found with this email address.',
       });
     }
 

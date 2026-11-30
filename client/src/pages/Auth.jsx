@@ -148,7 +148,9 @@ export default function Auth() {
       setForgotSent(true);
       toast.success(data.message);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not send reset link');
+      const msg = err.response?.data?.message || 'Could not send reset link';
+      setErrors({ forgotEmail: msg });
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }

@@ -23,7 +23,9 @@ export function validateIndianPhone(value = '', { required = false } = {}) {
 export function validateEmail(value = '') {
   const trimmed = value.trim();
   if (!trimmed) return 'Email address is required';
-  if (!/^\S+@\S+\.\S+$/.test(trimmed)) return 'Enter a valid email address';
+  if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmed)) {
+    return 'Enter a valid email address (e.g. name@domain.com)';
+  }
   return '';
 }
 
