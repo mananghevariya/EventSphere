@@ -31,18 +31,40 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });
+    if (data.requiresOtp) {
+      toast.success(data.message || 'Verification OTP sent to your email!');
+      return { requiresOtp: true, email: data.email, purpose: data.purpose };
+    }
     localStorage.setItem('eventsphere_token', data.token);
     setUser(data.user);
     toast.success(`Welcome back, ${data.user.name}!`);
-    return data.user;
+    return { user: data.user };
   };
 
   const register = async (payload) => {
     const { data } = await api.post('/auth/register', payload);
+    if (data.requiresOtp) {
+      toast.success(data.message || 'Verification OTP sent to your email!');
+      return { requiresOtp: true, email: data.email, purpose: data.purpose };
+    }
     localStorage.setItem('eventsphere_token', data.token);
     setUser(data.user);
     toast.success('Account created! Welcome to EventSphere.');
+    return { user: data.user };
+  };
+
+  const verifyOtp = async (email, otp) => {
+    const { data } = await api.post('/auth/verify-otp', { email, otp });
+    localStorage.setItem('eventsphere_token', data.token);
+    setUser(data.user);
+    toast.success(data.message || `Welcome, ${data.user.name}!`);
     return data.user;
+  };
+
+  const resendOtp = async (email) => {
+    const { data } = await api.post('/auth/resend-otp', { email });
+    toast.success(data.message || 'New OTP sent!');
+    return data;
   };
 
   const logout = () => {
@@ -79,6 +101,8 @@ export function AuthProvider({ children }) {
         loading,
         login,
         register,
+        verifyOtp,
+        resendOtp,
         logout,
         refreshUser: fetchMe,
         toggleWishlist,

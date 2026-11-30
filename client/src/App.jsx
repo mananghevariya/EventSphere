@@ -10,6 +10,7 @@ import Home from './pages/Home';
 import Events from './pages/Events';
 import EventDetail from './pages/EventDetail';
 import Auth from './pages/Auth';
+import ResetPassword from './pages/ResetPassword';
 import MyTickets from './pages/MyTickets';
 import Profile from './pages/Profile';
 import OrganizerDashboard from './pages/OrganizerDashboard';
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="/events" element={<Events />} />
             <Route path="/events/:id" element={<EventDetail />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route
               path="/my-tickets"
               element={
