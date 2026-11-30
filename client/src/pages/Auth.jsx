@@ -157,19 +157,19 @@ export default function Auth() {
   };
 
   return (
-    <div className="bg-[#f6f4f2] min-h-screen pt-28 pb-16 flex items-center justify-center px-4">
+    <div className="bg-[#f6f4f2] min-h-screen pt-24 pb-12 flex items-center justify-center px-3 sm:px-6">
       <motion.div
         initial={{ opacity: 1, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl bg-white border border-[#232323]/15 overflow-hidden shadow-xl"
+        className="w-full max-w-md md:max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-2xl sm:rounded-3xl bg-white border border-[#232323]/15 overflow-hidden shadow-xl"
       >
         {/* Left Espresso & Champagne Gold Panel */}
-        <div className="lg:col-span-5 p-8 bg-[#0e0805] text-[#f4e9d2] flex flex-col justify-between space-y-8">
-          <div className="space-y-4">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1b110b] text-[#f2d9a1] text-xs font-bold border border-[#d4a55b]/40">
+        <div className="md:col-span-5 p-5 sm:p-6 md:p-8 bg-[#0e0805] text-[#f4e9d2] flex flex-col justify-between gap-4 md:gap-8">
+          <div className="space-y-2.5 md:space-y-4">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1b110b] text-[#f2d9a1] text-[11px] sm:text-xs font-bold border border-[#d4a55b]/40">
               EventSphere Access
             </span>
-            <h1 className="font-editorial font-bold text-3xl text-[#f4e9d2] leading-tight">
+            <h1 className="font-editorial font-bold text-2xl sm:text-3xl text-[#f4e9d2] leading-tight">
               {view === 'otp'
                 ? 'Verify Your Email.'
                 : view === 'forgot'
@@ -178,13 +178,13 @@ export default function Auth() {
                 ? 'Join the Season.'
                 : 'Welcome Back.'}
             </h1>
-            <p className="text-sm text-[#baa98c] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#baa98c] leading-relaxed">
               Sign in as an Attendee to book QR passes, as an Organizer to host events & scan tickets, or as an Admin
               to govern the platform.
             </p>
           </div>
 
-          <div className="space-y-3 pt-4 border-t border-[#f2d9a1]/15">
+          <div className="hidden md:block space-y-3 pt-4 border-t border-[#f2d9a1]/15">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#d4a55b] font-bold">Why EventSphere</p>
             <ul className="space-y-2 text-xs text-[#baa98c]">
               <li>• Email OTP authorization on signup & sign in</li>
@@ -195,7 +195,7 @@ export default function Auth() {
         </div>
 
         {/* Right Daylight Form Panel */}
-        <div className="lg:col-span-7 p-8 sm:p-10 text-[#232323]">
+        <div className="md:col-span-7 p-5 sm:p-7 md:p-9 text-[#232323]">
           {view === 'otp' ? (
             <form onSubmit={handleVerifyOtp} noValidate className="space-y-5">
               <button
@@ -319,14 +319,14 @@ export default function Auth() {
             </div>
           ) : (
             <>
-              <div className="flex gap-2 p-1 rounded-full bg-[#f6f4f2] border border-[#232323]/12 mb-6">
+              <div className="flex gap-2 p-1 rounded-full bg-[#f6f4f2] border border-[#232323]/12 mb-4 sm:mb-5">
                 <button
                   type="button"
                   onClick={() => {
                     setIsRegister(false);
                     setErrors({});
                   }}
-                  className={`flex-1 py-2 rounded-full text-sm font-bold transition-all cursor-pointer ${
+                  className={`flex-1 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                     !isRegister ? 'bg-[#232323] text-white' : 'text-[#232323]/70'
                   }`}
                 >
@@ -338,7 +338,7 @@ export default function Auth() {
                     setIsRegister(true);
                     setErrors({});
                   }}
-                  className={`flex-1 py-2 rounded-full text-sm font-bold transition-all cursor-pointer ${
+                  className={`flex-1 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                     isRegister ? 'bg-[#232323] text-white' : 'text-[#232323]/70'
                   }`}
                 >
@@ -346,7 +346,7 @@ export default function Auth() {
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="space-y-3 sm:space-y-4">
                 {isRegister && (
                   <>
                     <div className="grid grid-cols-2 gap-2">

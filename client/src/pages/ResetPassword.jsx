@@ -43,8 +43,8 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="bg-[#f6f4f2] min-h-screen pt-28 pb-16 flex items-center justify-center px-4 text-[#232323]">
-      <div className="w-full max-w-md rounded-3xl bg-white border border-[#232323]/15 p-8 shadow-xl space-y-6">
+    <div className="bg-[#f6f4f2] min-h-screen pt-24 pb-12 flex items-center justify-center px-3 sm:px-4 text-[#232323]">
+      <div className="w-full max-w-md rounded-2xl sm:rounded-3xl bg-white border border-[#232323]/15 p-6 sm:p-8 shadow-xl space-y-5 sm:space-y-6">
         {!token ? (
           <div className="text-center space-y-3">
             <AlertTriangle className="w-10 h-10 text-[#da352b] mx-auto" />
