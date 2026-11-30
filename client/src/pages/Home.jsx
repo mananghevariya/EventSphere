@@ -106,9 +106,9 @@ export default function Home() {
   });
 
   // Pure physical scroll transforms (never hiding opacity!)
-  const heroLeftY = useTransform(heroProgress, [0, 1], [0, 50]);
-  const posterY = useTransform(heroProgress, [0, 1], [0, -45]);
-  const posterRotate = useTransform(heroProgress, [0, 1], [2, -2]);
+  const heroLeftY = useTransform(heroProgress, [0, 1], [0, 24]);
+  const posterY = useTransform(heroProgress, [0, 1], [0, -24]);
+  const posterRotate = useTransform(heroProgress, [0, 1], [1.5, -1.5]);
 
   useEffect(() => {
     api
@@ -137,23 +137,23 @@ export default function Home() {
   return (
     <div className="bg-[#f6f4f2] text-[#232323] overflow-x-clip">
       {/* 1. KATEGORA × LE BORREL DAYLIGHT EDITORIAL HERO */}
-      <section ref={heroRef} className="relative pt-28 pb-20 sm:pt-36 sm:pb-24 bg-[#f6f4f2]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <section ref={heroRef} className="relative pt-24 pb-14 sm:pt-32 sm:pb-20 bg-[#f6f4f2]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Editorial Headline */}
-          <motion.div style={{ y: heroLeftY }} className="lg:col-span-6 space-y-6">
+          <motion.div style={{ y: heroLeftY }} className="lg:col-span-6 space-y-5 sm:space-y-6">
             <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-[#232323]/15 text-[11px] font-bold uppercase tracking-[0.2em] text-[#232323]">
               <span className="w-2 h-2 rounded-full bg-[#da352b]" />
               2026 Season · Curated Live Events
             </div>
 
-            <h1 className="font-sans font-bold text-5xl sm:text-6xl lg:text-[68px] leading-[1.02] tracking-tight text-[#232323]">
+            <h1 className="font-sans font-bold text-4xl sm:text-6xl lg:text-[68px] leading-[1.04] tracking-tight text-[#232323]">
               Shine. Book.{' '}
               <span className="block font-editorial italic font-semibold text-[#da352b] mt-1">
                 Experience Live.
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-[#232323]/75 max-w-xl leading-relaxed">
+            <p className="text-sm sm:text-lg text-[#232323]/75 max-w-xl leading-relaxed">
               An editorial platform for flagship summits, nocturnal music festivals, and hands-on workshops — crafted
               with instant QR boarding passes and live camera gate check-in.
             </p>
@@ -161,9 +161,9 @@ export default function Home() {
             {/* Search Pill */}
             <form
               onSubmit={handleSearch}
-              className="flex flex-col sm:flex-row gap-2 p-2 rounded-full bg-white border border-[#232323]/15 max-w-xl shadow-[0_18px_40px_-20px_rgba(35,35,35,0.28)]"
+              className="flex flex-col sm:flex-row gap-2 p-2 rounded-2xl sm:rounded-full bg-white border border-[#232323]/15 max-w-xl shadow-[0_18px_40px_-20px_rgba(35,35,35,0.28)]"
             >
-              <div className="flex-1 flex items-center gap-3 px-4">
+              <div className="flex-1 flex items-center gap-3 px-3 sm:px-4">
                 <Search className="w-4 h-4 text-[#da352b] shrink-0" />
                 <input
                   type="text"
@@ -175,7 +175,7 @@ export default function Home() {
               </div>
               <button
                 type="submit"
-                className="px-6 py-3 rounded-full bg-[#232323] hover:bg-[#da352b] text-[#f6f4f2] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all hover:scale-[1.03] cursor-pointer"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl sm:rounded-full bg-[#232323] hover:bg-[#da352b] text-[#f6f4f2] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all hover:scale-[1.02] cursor-pointer shrink-0"
               >
                 Explore
                 <ArrowRight className="w-4 h-4" />
@@ -183,7 +183,7 @@ export default function Home() {
             </form>
 
             {/* Crisp Editorial Feature Strip */}
-            <div className="flex flex-wrap items-center gap-6 pt-2 text-xs font-semibold text-[#232323]/75">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 sm:gap-6 pt-2 text-xs font-semibold text-[#232323]/75">
               <span className="flex items-center gap-2">
                 <QrCode className="w-4 h-4 text-[#da352b]" /> Camera QR Check-In
               </span>
