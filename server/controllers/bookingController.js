@@ -144,7 +144,8 @@ exports.verifyAndConfirmBooking = async (req, res, next) => {
       status: 'confirmed',
     });
 
-    await sendBookingConfirmationEmail({
+    // Send confirmation email asynchronously so SMTP latency/cloud port blocks never delay ticket issuance
+    sendBookingConfirmationEmail({
       to: booking.attendeeEmail,
       attendeeName: booking.attendeeName,
       eventTitle: event.title,
@@ -152,7 +153,7 @@ exports.verifyAndConfirmBooking = async (req, res, next) => {
       tierName: booking.tierName,
       quantity: booking.quantity,
       totalAmount: booking.totalAmount,
-    });
+    }).catch((err) => console.warn('Async email error:', err.message));
 
     const populated = await Booking.findById(booking._id).populate(
       'event',
