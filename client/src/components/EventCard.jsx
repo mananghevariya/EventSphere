@@ -19,7 +19,8 @@ export default function EventCard({ event, index = 0 }) {
       transition={{ duration: 0.5, delay: (index % 3) * 0.06, ease: [0.165, 0.84, 0.44, 1] }}
       className="h-full"
     >
-      <SpotlightCard className="group h-full rounded-2xl bg-white border border-[#232323]/12 hover:border-[#da352b]/55 flex flex-col justify-between transition-all duration-300 shadow-[0_14px_34px_-18px_rgba(35,35,35,0.28)]">
+      <Link to={`/events/${event._id}`} className="block h-full cursor-pointer">
+        <SpotlightCard className="group h-full rounded-2xl bg-white border border-[#232323]/12 hover:border-[#da352b]/55 flex flex-col justify-between transition-all duration-300 shadow-[0_14px_34px_-18px_rgba(35,35,35,0.28)]">
         {/* Sharp editorial photo stage */}
         <div className="relative h-56 overflow-hidden bg-[#e5d9bf]">
           <img
@@ -109,17 +110,15 @@ export default function EventCard({ event, index = 0 }) {
                 </span>
               </div>
 
-              <Link
-                to={`/events/${event._id}`}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#232323] hover:bg-[#da352b] text-[#f6f4f2] transition-all group-hover:scale-105"
-              >
+              <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#232323] group-hover:bg-[#da352b] text-[#f6f4f2] transition-all group-hover:scale-105">
                 Book Pass
                 <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
+              </span>
             </div>
           </div>
         </div>
-      </SpotlightCard>
+        </SpotlightCard>
+      </Link>
     </motion.div>
   );
 }
