@@ -1,5 +1,7 @@
 const nodemailer = require('nodemailer');
 
+const isBrevoConfigured = () => Boolean(process.env.BREVO_API_KEY);
+const isWebhookConfigured = () => Boolean(process.env.EMAIL_WEBHOOK_URL);
 const isSmtpConfigured = () =>
   Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
@@ -19,16 +21,87 @@ const createTransporter = () => {
   });
 };
 
-const sendOtpEmail = async ({ to, name, otp, purpose }) => {
-  const actionLabel = purpose === 'register' ? 'Complete Your Registration' : 'Verify Your Sign-In';
+const parseFromHeader = () => {
+  const raw = process.env.EMAIL_FROM || process.env.SMTP_USER || 'EventSphere <no-reply@eventsphere.com>';
+  const match = raw.match(/^(.*)<([^>]+)>$/);
+  if (match) {
+    return { name: match[1].trim() || 'EventSphere', email: match[2].trim() };
+  }
+  return { name: 'EventSphere', email: raw.trim() };
+};
+
+/**
+ * Unified email sender:
+ * 1. Brevo HTTPS API (port 443 - works on Render Free tier)
+ * 2. Google Apps Script Webhook (port 443 - works on Render Free tier)
+ * 3. Nodemailer SMTP (works locally or on hosts allowing outbound SMTP)
+ */
+const deliverEmail = async ({ to, subject, html }) => {
+  if (isBrevoConfigured()) {
+    const sender = parseFromHeader();
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': process.env.BREVO_API_KEY.trim(),
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender,
+        to: [{ email: to }],
+        subject,
+        htmlContent: html,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) {
+      const errBody = await res.text();
+      throw new Error(`Brevo API error (${res.status}): ${errBody}`);
+    }
+    return { sent: true, mode: 'brevo' };
+  }
+
+  if (isWebhookConfigured()) {
+    const res = await fetch(process.env.EMAIL_WEBHOOK_URL.trim(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        secret: process.env.EMAIL_WEBHOOK_SECRET || '',
+        to,
+        subject,
+        html,
+      }),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!res.ok) {
+      const errBody = await res.text();
+      throw new Error(`Email webhook error (${res.status}): ${errBody}`);
+    }
+    const json = await res.json().catch(() => ({}));
+    if (json.ok === false) {
+      throw new Error(json.error || 'Email webhook rejected request');
+    }
+    return { sent: true, mode: 'webhook' };
+  }
+
   if (!isSmtpConfigured()) {
-    console.log(`[Email Demo Mode] OTP for ${to} (${purpose}): ${otp}`);
+    console.log(`[Email Demo Mode] To: ${to} | Subject: ${subject}`);
     return { sent: false, mode: 'demo' };
   }
 
   const transporter = createTransporter();
   await transporter.sendMail({
     from: process.env.EMAIL_FROM || process.env.SMTP_USER,
+    to,
+    subject,
+    html,
+  });
+  return { sent: true, mode: 'smtp' };
+};
+
+const sendOtpEmail = async ({ to, name, otp, purpose }) => {
+  const actionLabel = purpose === 'register' ? 'Complete Your Registration' : 'Verify Your Sign-In';
+  return deliverEmail({
     to,
     subject: `${otp} is your EventSphere verification code`,
     html: `
@@ -44,19 +117,10 @@ const sendOtpEmail = async ({ to, name, otp, purpose }) => {
       </div>
     `,
   });
-
-  return { sent: true, mode: 'smtp' };
 };
 
-const sendPasswordResetEmail = async ({ to, name, resetUrl }) => {
-  if (!isSmtpConfigured()) {
-    console.log(`[Email Demo Mode] Reset Link for ${to}: ${resetUrl}`);
-    return { sent: false, mode: 'demo' };
-  }
-
-  const transporter = createTransporter();
-  await transporter.sendMail({
-    from: process.env.EMAIL_FROM || process.env.SMTP_USER,
+const sendPasswordResetEmail = async ({ to, name, resetUrl }) =>
+  deliverEmail({
     to,
     subject: 'Reset your EventSphere password',
     html: `
@@ -75,9 +139,6 @@ const sendPasswordResetEmail = async ({ to, name, resetUrl }) => {
     `,
   });
 
-  return { sent: true, mode: 'smtp' };
-};
-
 const sendBookingConfirmationEmail = async ({
   to,
   attendeeName,
@@ -87,17 +148,8 @@ const sendBookingConfirmationEmail = async ({
   quantity,
   totalAmount,
 }) => {
-  if (!isSmtpConfigured()) {
-    console.log(
-      `[Email Demo Mode] Booking confirmation for ${to}: ${bookingCode} (${eventTitle}, ${tierName} x${quantity}, INR ${totalAmount})`
-    );
-    return { sent: false, mode: 'demo' };
-  }
-
   try {
-    const transporter = createTransporter();
-    await transporter.sendMail({
-      from: process.env.EMAIL_FROM || process.env.SMTP_USER,
+    return await deliverEmail({
       to,
       subject: `Your EventSphere Ticket: ${eventTitle} (${bookingCode})`,
       html: `
@@ -114,7 +166,6 @@ const sendBookingConfirmationEmail = async ({
         </div>
       `,
     });
-    return { sent: true, mode: 'smtp' };
   } catch (error) {
     console.warn('Email send failed:', error.message);
     return { sent: false, mode: 'error', error: error.message };
