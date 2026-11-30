@@ -48,6 +48,7 @@ export default function OrganizerDashboard() {
   const [checkInResult, setCheckInResult] = useState(null);
   const [scannerOpen, setScannerOpen] = useState(false);
   const scannerRef = useRef(null);
+  const scanLockedRef = useRef(false);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -97,12 +98,31 @@ export default function OrganizerDashboard() {
     };
   }, []);
 
+  const extractBookingCode = (raw = '') => {
+    const trimmed = String(raw).trim();
+    if (trimmed.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed.code) return String(parsed.code).trim().toUpperCase();
+      } catch {
+        // Fallback to raw trimmed string
+      }
+    }
+    return trimmed.toUpperCase();
+  };
+
   const verifyCodeValue = async (rawValue) => {
-    if (!rawValue?.trim()) return;
+    const cleanCode = extractBookingCode(rawValue);
+    if (!cleanCode) return;
+    setCheckInCode(cleanCode);
     try {
-      const { data } = await api.post('/bookings/check-in', { bookingCode: rawValue });
+      const { data } = await api.post('/bookings/check-in', { bookingCode: cleanCode });
       setCheckInResult({ ok: true, ...data });
-      toast.success(data.message);
+      if (data.alreadyCheckedIn) {
+        toast(data.message, { icon: '⚠️' });
+      } else {
+        toast.success(data.message);
+      }
       loadData();
     } catch (err) {
       const msg = err.response?.data?.message || 'Verification failed';
@@ -112,6 +132,8 @@ export default function OrganizerDashboard() {
   };
 
   const startCamera = async () => {
+    scanLockedRef.current = false;
+    setCheckInResult(null);
     setScannerOpen(true);
     setTimeout(async () => {
       try {
@@ -121,9 +143,12 @@ export default function OrganizerDashboard() {
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 220, height: 220 } },
           async (decodedText) => {
-            setCheckInCode(decodedText);
+            if (scanLockedRef.current) return;
+            scanLockedRef.current = true;
+            const cleanCode = extractBookingCode(decodedText);
+            setCheckInCode(cleanCode);
             await stopCamera();
-            await verifyCodeValue(decodedText);
+            await verifyCodeValue(cleanCode);
           },
           () => {}
         );
@@ -376,7 +401,7 @@ export default function OrganizerDashboard() {
                 type="text"
                 value={checkInCode}
                 onChange={(e) => setCheckInCode(e.target.value)}
-                placeholder="Booking code (e.g. ES-DEMO01) or QR JSON..."
+                placeholder="Booking code (e.g. ES-DEMO01)"
                 className="flex-1 px-4 py-3 rounded-full bg-[#f6f4f2] border border-[#232323]/15 text-sm text-[#232323] focus:outline-none focus:border-[#da352b]"
               />
               <button
@@ -390,12 +415,19 @@ export default function OrganizerDashboard() {
             {checkInResult && (
               <div
                 className={`p-4 rounded-2xl border text-sm ${
-                  checkInResult.ok
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                    : 'bg-rose-50 border-rose-300 text-rose-900'
+                  !checkInResult.ok
+                    ? 'bg-rose-50 border-rose-300 text-rose-900'
+                    : checkInResult.alreadyCheckedIn
+                    ? 'bg-amber-50 border-amber-300 text-amber-900'
+                    : 'bg-emerald-50 border-emerald-300 text-emerald-900'
                 }`}
               >
-                <p className="font-bold">{checkInResult.message}</p>
+                <p className="font-bold">
+                  {checkInResult.ok && !checkInResult.alreadyCheckedIn
+                    ? 'Checked In — '
+                    : ''}
+                  {checkInResult.message}
+                </p>
                 {checkInResult.booking && (
                   <p className="text-xs mt-1">
                     Attendee: <strong>{checkInResult.booking.attendeeName}</strong> • {checkInResult.booking.tierName}{' '}
