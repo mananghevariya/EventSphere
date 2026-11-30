@@ -280,8 +280,8 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
-                    <div className="text-right">
+                  <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-3 shrink-0">
+                    <div className="text-left sm:text-right">
                       <span className="text-[10px] uppercase tracking-wider text-[#5f4b33] block font-bold">
                         From
                       </span>
@@ -325,7 +325,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {[
               { label: 'Curated Experiences', value: Math.max(events.length, 6), suffix: '+', icon: Calendar },
               { label: 'Tickets Reserved', value: 1240, suffix: '+', icon: Users },
@@ -336,16 +336,16 @@ export default function Home() {
               return (
                 <div
                   key={idx}
-                  className="bg-[#f6f4f2] text-[#232323] rounded-2xl p-5 flex items-center gap-4 shadow-md"
+                  className="bg-[#f6f4f2] text-[#232323] rounded-2xl p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4 shadow-md"
                 >
-                  <div className="w-11 h-11 rounded-full bg-[#232323] text-[#f6f4f2] flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5 text-[#f2d9a1]" />
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#232323] text-[#f6f4f2] flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-[#f2d9a1]" />
                   </div>
-                  <div>
-                    <p className="font-editorial font-bold text-2xl text-[#232323]">
+                  <div className="min-w-0">
+                    <p className="font-editorial font-bold text-xl sm:text-2xl text-[#232323]">
                       <AnimatedCounter target={item.value} suffix={item.suffix} />
                     </p>
-                    <p className="text-xs text-[#232323]/70 font-medium">{item.label}</p>
+                    <p className="text-[11px] sm:text-xs text-[#232323]/70 font-medium leading-snug">{item.label}</p>
                   </div>
                 </div>
               );
@@ -356,10 +356,10 @@ export default function Home() {
 
       {/* 3. MOSAIC SEAM → LE BORREL ESPRESSO & CHAMPAGNE NOCTURNE STAGE */}
       <MosaicSeam topColor="#da352b" bottomColor="#0e0805" accent="#d4a55b" />
-      <section className="relative bg-[#0e0805] text-[#f4e9d2] py-20 overflow-hidden">
+      <section className="relative bg-[#0e0805] text-[#f4e9d2] py-16 sm:py-20 overflow-hidden">
         {/* Giant Watermark */}
         <div className="pointer-events-none max-w-7xl mx-auto px-4 sm:px-6 mb-8">
-          <p className="font-editorial-sc font-bold text-5xl sm:text-8xl lg:text-[118px] tracking-tight text-[#d4a55b]/20 leading-none select-none text-center">
+          <p className="font-editorial-sc font-bold text-4xl sm:text-8xl lg:text-[118px] tracking-tight text-[#d4a55b]/20 leading-none select-none text-center">
             EVENTSPHERE
           </p>
         </div>
@@ -370,9 +370,9 @@ export default function Home() {
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#d4a55b]">
               DIGITAL TICKETING CRAFT
             </p>
-            <h2 className="font-editorial font-bold text-4xl sm:text-5xl text-[#f4e9d2] leading-tight">
+            <h2 className="font-editorial font-bold text-3xl sm:text-5xl text-[#f4e9d2] leading-tight">
               Your Gold Pass,{' '}
-              <span className="font-script font-normal text-5xl sm:text-6xl text-[#f2d9a1]">Always Ready.</span>
+              <span className="font-script font-normal text-4xl sm:text-6xl text-[#f2d9a1]">Always Ready.</span>
             </h2>
             <p className="text-sm sm:text-base text-[#baa98c] leading-relaxed max-w-lg">
               Every reservation issues a verifiable QR boarding pass and printable PDF ticket — ready in your wallet
@@ -383,7 +383,7 @@ export default function Home() {
             <motion.div
               whileHover={{ rotate: 0, scale: 1.03 }}
               transition={{ duration: 0.35, ease: [0.165, 0.84, 0.44, 1] }}
-              className="max-w-md rotate-2 rounded-2xl p-1.5 bg-gradient-to-br from-[#d8b476] via-[#f4e2b7] to-[#b9904d] text-[#3a2815] shadow-[0_24px_60px_-15px_rgba(212,165,91,0.35)]"
+              className="max-w-md sm:rotate-2 rounded-2xl p-1.5 bg-gradient-to-br from-[#d8b476] via-[#f4e2b7] to-[#b9904d] text-[#3a2815] shadow-[0_24px_60px_-15px_rgba(212,165,91,0.35)]"
             >
               <div className="rounded-xl border border-[#6e5224]/40 p-5 flex items-center justify-between gap-4">
                 <div className="space-y-1">
@@ -402,18 +402,18 @@ export default function Home() {
 
           {/* Interactive Spreading Polaroid Fan (Le Borrel .archive-card) */}
           <div className="lg:col-span-6 flex items-center justify-center py-8">
-            <div className="group/fan relative w-72 sm:w-80 h-80 cursor-pointer">
+            <div className="group/fan relative w-64 sm:w-80 h-72 sm:h-80 cursor-pointer">
               {[
                 {
                   img: slides[0]?.bannerImage,
                   cap: slides[0]?.city || 'Bengaluru',
-                  rest: '-rotate-8 -translate-x-8',
+                  rest: '-rotate-8 -translate-x-5 sm:-translate-x-8',
                   hover: 'group-hover/fan:-rotate-16 group-hover/fan:-translate-x-20',
                 },
                 {
                   img: slides[2]?.bannerImage || slides[0]?.bannerImage,
                   cap: slides[2]?.city || 'Ahmedabad',
-                  rest: 'rotate-8 translate-x-8',
+                  rest: 'rotate-8 translate-x-5 sm:translate-x-8',
                   hover: 'group-hover/fan:rotate-16 group-hover/fan:translate-x-20',
                 },
                 {
@@ -497,7 +497,7 @@ export default function Home() {
             </div>
             <Link
               to="/events"
-              className="text-sm font-bold text-[#232323] hover:text-[#da352b] inline-flex items-center gap-1.5"
+              className="self-start sm:self-auto w-fit shrink-0 text-sm font-bold text-[#232323] hover:text-[#da352b] inline-flex items-center gap-1.5"
             >
               View full lineup <ArrowRight className="w-4 h-4" />
             </Link>
@@ -540,7 +540,7 @@ export default function Home() {
             </div>
             <Link
               to="/events"
-              className="px-6 py-2.5 rounded-full bg-[#232323] hover:bg-[#da352b] text-[#f6f4f2] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
+              className="self-start sm:self-auto w-fit shrink-0 px-6 py-2.5 rounded-full bg-[#232323] hover:bg-[#da352b] text-[#f6f4f2] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
             >
               Browse All Events <ArrowRight className="w-4 h-4" />
             </Link>
@@ -608,8 +608,8 @@ export default function Home() {
           </div>
 
           <div className="lg:col-span-6 lg:sticky lg:top-28">
-            <div className="rounded-2xl bg-[#e5d9bf] border border-[#3c281b]/20 p-4 shadow-xl">
-              <div className="relative h-[380px] rounded-xl overflow-hidden bg-[#232323]">
+            <div className="rounded-2xl bg-[#e5d9bf] border border-[#3c281b]/20 p-3 sm:p-4 shadow-xl">
+              <div className="relative h-72 sm:h-[380px] rounded-xl overflow-hidden bg-[#232323]">
                 <AnimatePresence mode="wait">
                   <motion.img
                     key={STORY_STAGES[activeStage].step}
@@ -641,8 +641,8 @@ export default function Home() {
       </section>
 
       {/* LE BORREL INSPIRED WARM CREAM FAQ ("Good to know.") */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-24">
-        <div className="rounded-3xl bg-[#f4e9d2] border border-[#232323]/15 p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24">
+        <div className="rounded-3xl bg-[#f4e9d2] border border-[#232323]/15 p-5 sm:p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           <div className="lg:col-span-5 space-y-4">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#7a5418]">Practical Info</p>
             <h2 className="font-editorial font-bold text-4xl sm:text-5xl text-[#1a0e05] leading-tight">
