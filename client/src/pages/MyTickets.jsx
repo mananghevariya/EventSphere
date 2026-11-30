@@ -94,11 +94,11 @@ export default function MyTickets() {
           <div>
             <p className="text-xs uppercase tracking-[0.22em] text-[#da352b] font-bold">Attendee Wallet</p>
             <h1 className="font-editorial font-bold text-3xl sm:text-4xl text-[#232323] mt-1">
-              My Tickets & Saved Events
+              {tab === 'wishlist' ? `Wishlist (${visibleWishlist.length})` : `My Tickets (${bookings.length})`}
             </h1>
           </div>
 
-          <div className="flex gap-2 p-1 rounded-full bg-white border border-[#232323]/12">
+          <div className="flex lg:hidden gap-2 p-1 rounded-full bg-white border border-[#232323]/12">
             <button
               onClick={() => {
                 setTab('tickets');
