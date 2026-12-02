@@ -71,8 +71,8 @@ export default function AdminDashboard() {
 
   if (loading || !stats) {
     return (
-      <div className="min-h-screen pt-28 max-w-7xl mx-auto px-4">
-        <div className="h-64 rounded-3xl bg-[#e5d9bf]/60 animate-pulse" />
+      <div className="pt-8 pb-20 max-w-7xl mx-auto px-4 sm:px-7">
+        <div className="h-64 rounded-[28px] glass-card animate-pulse" />
       </div>
     );
   }
@@ -84,42 +84,66 @@ export default function AdminDashboard() {
   }));
 
   return (
-    <div className="bg-[#f6f4f2] min-h-screen pt-28 pb-20 text-[#232323]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+    <div className="pt-6 pb-20 px-4 sm:px-7 text-[#171411]">
+      <div className="max-w-7xl mx-auto space-y-6">
         <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-[#da352b] font-bold flex items-center gap-1.5">
+          <p className="text-xs uppercase tracking-[0.2em] text-[#ff9f78] font-semibold flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4" /> Platform Administration
           </p>
-          <h1 className="font-editorial font-bold text-3xl sm:text-4xl text-[#232323] mt-1">Admin Control Console</h1>
+          <h1 className="font-semibold text-3xl sm:text-4xl tracking-[-0.03em] text-white mt-1">
+            Admin Control Console
+          </h1>
         </div>
 
-        {/* KPI Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Glassy v42 KPI Grid */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
           {[
             {
               label: 'Total Revenue',
               value: `₹${(stats.totalRevenue || 0).toLocaleString('en-IN')}`,
               icon: IndianRupee,
-              color: 'text-emerald-700',
+              color: 'text-[#16895a]',
+              sub: 'Confirmed collections',
             },
-            { label: 'Confirmed Bookings', value: stats.totalBookings, icon: CheckCircle2, color: 'text-[#da352b]' },
-            { label: 'Pending Approvals', value: stats.pendingEvents, icon: Clock, color: 'text-[#8a6220]' },
+            {
+              label: 'Confirmed Bookings',
+              value: stats.totalBookings,
+              icon: CheckCircle2,
+              color: 'text-[#d9582b]',
+              sub: 'Active QR passes',
+            },
+            {
+              label: 'Pending Approvals',
+              value: stats.pendingEvents,
+              icon: Clock,
+              color: 'text-[#a8670c]',
+              sub: 'Review queue',
+            },
             {
               label: 'Users & Organizers',
               value: stats.totalUsers + stats.totalOrganizers,
               icon: Users,
-              color: 'text-[#232323]',
+              color: 'text-[#7450d0]',
+              sub: 'Registered accounts',
             },
           ].map((k, idx) => {
             const Icon = k.icon;
             return (
-              <div key={idx} className="bg-white border border-[#232323]/12 rounded-2xl p-5 flex items-center gap-4 shadow-xs">
-                <div className="w-11 h-11 rounded-full bg-[#f4e9d2] flex items-center justify-center shrink-0">
-                  <Icon className={`w-5 h-5 ${k.color}`} />
+              <div
+                key={idx}
+                className="group glass-card rounded-[24px] p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-white/95 transition-all"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs sm:text-sm font-medium text-[#2f2a25]">{k.label}</p>
+                  <div className="w-9 h-9 rounded-full bg-white/80 border border-[#281e14]/10 group-hover:bg-[#d9582b] group-hover:text-white group-hover:-rotate-12 flex items-center justify-center shrink-0 transition-all">
+                    <Icon className={`w-4 h-4 ${k.color} group-hover:text-white`} />
+                  </div>
                 </div>
                 <div>
-                  <p className="font-editorial font-bold text-2xl text-[#232323]">{k.value}</p>
-                  <p className="text-xs text-[#232323]/65 font-medium">{k.label}</p>
+                  <p className="font-semibold text-2xl sm:text-3xl tracking-[-0.035em] text-[#171411] tabular-nums">
+                    {k.value}
+                  </p>
+                  <p className="text-[11px] font-medium text-[#5d554d] mt-1">{k.sub}</p>
                 </div>
               </div>
             );
@@ -127,42 +151,44 @@ export default function AdminDashboard() {
         </div>
 
         {/* Recharts Analytics */}
-        <div className="bg-white border border-[#232323]/12 rounded-2xl p-6 space-y-4 shadow-xs">
+        <div className="glass-card rounded-[26px] p-6 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h2 className="font-editorial font-bold text-xl text-[#232323] flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-[#da352b]" /> Ticket Demand by Category
+            <h2 className="font-semibold text-lg sm:text-xl text-[#171411] flex items-center gap-2">
+              <BarChart3 className="w-5 h-5 text-[#d9582b]" /> Ticket Demand by Category
             </h2>
-            <span className="text-xs font-semibold text-[#232323]/60">{categoryStats.length} active categories</span>
+            <span className="text-xs font-semibold text-[#5d554d] glass-subrow px-3 py-1 rounded-full">
+              {categoryStats.length} active categories
+            </span>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(35,35,35,0.1)" />
-                <XAxis dataKey="category" stroke="#232323" fontSize={11} />
-                <YAxis stroke="#232323" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(40,30,20,0.08)" />
+                <XAxis dataKey="category" stroke="#5d554d" fontSize={11} />
+                <YAxis stroke="#5d554d" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#232323',
-                    borderColor: '#d4a55b',
-                    borderRadius: '12px',
-                    color: '#f6f4f2',
+                    backgroundColor: 'rgba(23, 20, 17, 0.92)',
+                    borderColor: 'rgba(255, 255, 255, 0.2)',
+                    borderRadius: '14px',
+                    color: '#ffffff',
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="TicketsSold" name="Tickets Sold" fill="#da352b" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="TicketsSold" name="Tickets Sold" fill="#d9582b" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Event Moderation */}
-        <div className="bg-white border border-[#232323]/12 rounded-2xl p-6 space-y-4 overflow-x-auto shadow-xs">
-          <h2 className="font-editorial font-bold text-xl text-[#232323] flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-[#da352b]" /> Event Moderation & Spotlight
+        <div className="glass-card rounded-[26px] p-6 space-y-4 overflow-x-auto">
+          <h2 className="font-semibold text-lg sm:text-xl text-[#171411] flex items-center gap-2">
+            <Calendar className="w-5 h-5 text-[#d9582b]" /> Event Moderation & Spotlight
           </h2>
           <table className="w-full text-left text-sm min-w-[760px]">
             <thead>
-              <tr className="text-xs uppercase text-[#232323]/60 border-b border-[#232323]/12">
+              <tr className="text-xs uppercase text-[#5d554d] border-b border-[#281e14]/10">
                 <th className="pb-3">Event</th>
                 <th className="pb-3">Organizer</th>
                 <th className="pb-3">Date & City</th>
@@ -171,27 +197,27 @@ export default function AdminDashboard() {
                 <th className="pb-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#232323]/8">
+            <tbody className="divide-y divide-[#281e14]/8">
               {events.map((ev) => (
-                <tr key={ev._id}>
+                <tr key={ev._id} className="hover:bg-white/40 transition-colors">
                   <td className="py-3.5 pr-3">
-                    <p className="font-bold text-[#232323]">{ev.title}</p>
-                    <p className="text-xs text-[#232323]/60">{ev.category}</p>
+                    <p className="font-semibold text-[#171411]">{ev.title}</p>
+                    <p className="text-xs text-[#5d554d]">{ev.category}</p>
                   </td>
-                  <td className="py-3.5 text-xs text-[#232323]/80">
+                  <td className="py-3.5 text-xs text-[#2f2a25]">
                     {ev.organizer?.organizationName || ev.organizer?.name}
                   </td>
-                  <td className="py-3.5 text-xs text-[#232323]/80">
+                  <td className="py-3.5 text-xs text-[#2f2a25] tabular-nums">
                     {formatDate(ev.startDate)} • {ev.city}
                   </td>
                   <td className="py-3.5">
                     <span
-                      className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
                         ev.status === 'approved'
-                          ? 'bg-emerald-100 text-emerald-800'
+                          ? 'bg-[#16895a]/14 text-[#16895a]'
                           : ev.status === 'pending'
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-rose-100 text-rose-800'
+                          ? 'bg-[#d69628]/20 text-[#a8670c]'
+                          : 'bg-[#cf3f3a]/14 text-[#cf3f3a]'
                       }`}
                     >
                       {ev.status.toUpperCase()}
@@ -200,10 +226,10 @@ export default function AdminDashboard() {
                   <td className="py-3.5">
                     <button
                       onClick={() => handleEventUpdate(ev._id, { isFeatured: !ev.isFeatured })}
-                      className={`p-1.5 rounded-full border cursor-pointer ${
+                      className={`p-1.5 rounded-full border cursor-pointer transition-colors ${
                         ev.isFeatured
-                          ? 'bg-[#f4e9d2] border-[#d4a55b] text-[#8a6220]'
-                          : 'bg-[#f6f4f2] border-[#232323]/10 text-[#232323]/30'
+                          ? 'bg-[#d69628]/20 border-[#a8670c]/40 text-[#a8670c]'
+                          : 'bg-white/60 border-[#281e14]/10 text-[#8a8279]/50'
                       }`}
                       title="Toggle Featured"
                     >
@@ -214,7 +240,7 @@ export default function AdminDashboard() {
                     {ev.status !== 'approved' && (
                       <button
                         onClick={() => handleEventUpdate(ev._id, { status: 'approved' })}
-                        className="px-3 py-1.5 rounded-full bg-emerald-100 hover:bg-emerald-700 hover:text-white text-emerald-800 text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                        className="px-3 py-1.5 rounded-full bg-[#16895a]/14 hover:bg-[#16895a] hover:text-white text-[#16895a] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" /> Approve
                       </button>
@@ -222,7 +248,7 @@ export default function AdminDashboard() {
                     {ev.status !== 'rejected' && (
                       <button
                         onClick={() => handleEventUpdate(ev._id, { status: 'rejected' })}
-                        className="px-3 py-1.5 rounded-full bg-rose-100 hover:bg-[#da352b] hover:text-white text-rose-800 text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                        className="px-3 py-1.5 rounded-full bg-[#cf3f3a]/14 hover:bg-[#cf3f3a] hover:text-white text-[#cf3f3a] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                       >
                         <XCircle className="w-3.5 h-3.5" /> Reject
                       </button>
@@ -235,11 +261,11 @@ export default function AdminDashboard() {
         </div>
 
         {/* User Management */}
-        <div className="bg-white border border-[#232323]/12 rounded-2xl p-6 space-y-4 overflow-x-auto shadow-xs">
-          <h2 className="font-editorial font-bold text-xl text-[#232323]">User & Organizer Accounts</h2>
+        <div className="glass-card rounded-[26px] p-6 space-y-4 overflow-x-auto">
+          <h2 className="font-semibold text-lg sm:text-xl text-[#171411]">User & Organizer Accounts</h2>
           <table className="w-full text-left text-sm min-w-[640px]">
             <thead>
-              <tr className="text-xs uppercase text-[#232323]/60 border-b border-[#232323]/12">
+              <tr className="text-xs uppercase text-[#5d554d] border-b border-[#281e14]/10">
                 <th className="pb-3">Name</th>
                 <th className="pb-3">Email</th>
                 <th className="pb-3">Role</th>
@@ -247,18 +273,18 @@ export default function AdminDashboard() {
                 <th className="pb-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#232323]/8">
+            <tbody className="divide-y divide-[#281e14]/8">
               {users.map((u) => (
-                <tr key={u._id}>
-                  <td className="py-3 font-bold text-[#232323]">{u.name}</td>
-                  <td className="py-3 text-xs text-[#232323]/75">{u.email}</td>
+                <tr key={u._id} className="hover:bg-white/40 transition-colors">
+                  <td className="py-3 font-semibold text-[#171411]">{u.name}</td>
+                  <td className="py-3 text-xs text-[#5d554d]">{u.email}</td>
                   <td className="py-3">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#f4e9d2] text-[#3a2815] text-xs uppercase font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#d9582b]/14 text-[#b23e16] text-xs uppercase font-semibold">
                       {u.role}
                     </span>
                   </td>
                   <td className="py-3">
-                    <span className={`text-xs font-bold ${u.isActive ? 'text-emerald-700' : 'text-[#da352b]'}`}>
+                    <span className={`text-xs font-semibold ${u.isActive ? 'text-[#16895a]' : 'text-[#cf3f3a]'}`}>
                       {u.isActive ? 'Active' : 'Suspended'}
                     </span>
                   </td>
@@ -266,10 +292,10 @@ export default function AdminDashboard() {
                     {u.role !== 'admin' && (
                       <button
                         onClick={() => handleToggleUser(u._id)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                           u.isActive
-                            ? 'bg-rose-100 text-rose-800 hover:bg-[#da352b] hover:text-white'
-                            : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-700 hover:text-white'
+                            ? 'bg-[#cf3f3a]/14 text-[#cf3f3a] hover:bg-[#cf3f3a] hover:text-white'
+                            : 'bg-[#16895a]/14 text-[#16895a] hover:bg-[#16895a] hover:text-white'
                         }`}
                       >
                         {u.isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
@@ -284,11 +310,11 @@ export default function AdminDashboard() {
         </div>
 
         {/* Recent Bookings */}
-        <div className="bg-white border border-[#232323]/12 rounded-2xl p-6 space-y-4 overflow-x-auto shadow-xs">
-          <h2 className="font-editorial font-bold text-xl text-[#232323]">Recent Platform Bookings</h2>
+        <div className="glass-card rounded-[26px] p-6 space-y-4 overflow-x-auto">
+          <h2 className="font-semibold text-lg sm:text-xl text-[#171411]">Recent Platform Bookings</h2>
           <table className="w-full text-left text-sm min-w-[640px]">
             <thead>
-              <tr className="text-xs uppercase text-[#232323]/60 border-b border-[#232323]/12">
+              <tr className="text-xs uppercase text-[#5d554d] border-b border-[#281e14]/10">
                 <th className="pb-3">Booking Code</th>
                 <th className="pb-3">Attendee</th>
                 <th className="pb-3">Event</th>
@@ -296,14 +322,16 @@ export default function AdminDashboard() {
                 <th className="pb-3">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#232323]/8">
+            <tbody className="divide-y divide-[#281e14]/8">
               {bookings.slice(0, 12).map((b) => (
-                <tr key={b._id}>
-                  <td className="py-3 font-mono text-xs font-bold text-[#da352b]">{b.bookingCode}</td>
-                  <td className="py-3 text-xs font-semibold text-[#232323]">{b.attendeeName}</td>
-                  <td className="py-3 text-xs text-[#232323]/80">{b.event?.title}</td>
-                  <td className="py-3 font-bold text-[#232323]">₹{(b.totalAmount || 0).toLocaleString('en-IN')}</td>
-                  <td className="py-3 text-xs uppercase font-bold text-emerald-700">{b.status}</td>
+                <tr key={b._id} className="hover:bg-white/40 transition-colors">
+                  <td className="py-3 font-mono text-xs font-bold text-[#b23e16]">{b.bookingCode}</td>
+                  <td className="py-3 text-xs font-semibold text-[#171411]">{b.attendeeName}</td>
+                  <td className="py-3 text-xs text-[#2f2a25]">{b.event?.title}</td>
+                  <td className="py-3 font-semibold text-[#171411] tabular-nums">
+                    ₹{(b.totalAmount || 0).toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3 text-xs uppercase font-semibold text-[#16895a]">{b.status}</td>
                 </tr>
               ))}
             </tbody>

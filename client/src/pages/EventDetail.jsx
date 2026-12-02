@@ -62,8 +62,8 @@ export default function EventDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen pt-28 max-w-6xl mx-auto px-4">
-        <div className="h-96 rounded-3xl bg-[#e5d9bf]/60 animate-pulse" />
+      <div className="pt-8 pb-20 max-w-6xl mx-auto px-4 sm:px-7">
+        <div className="h-96 rounded-[28px] glass-card animate-pulse" />
       </div>
     );
   }
@@ -116,299 +116,303 @@ export default function EventDetail() {
   };
 
   return (
-    <div className="bg-[#f6f4f2] min-h-screen pt-20 pb-20 text-[#232323]">
-      {/* Banner */}
-      <div className="relative h-[420px] sm:h-[480px] overflow-hidden bg-[#0e0805]">
-        <motion.img
-          initial={{ scale: 1.06 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 0.9 }}
-          src={getImageUrl(event.bannerImage)}
-          alt={event.title}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0e0805]/90 via-[#0e0805]/40 to-transparent" />
+    <div className="pt-4 pb-20 px-4 sm:px-7 text-[#171411]">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Glass Framed Hero Banner */}
+        <div className="relative h-[340px] sm:h-[440px] rounded-[28px] overflow-hidden bg-[#171411] border border-white/40 shadow-xl">
+          <motion.img
+            initial={{ scale: 1.06 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 0.9 }}
+            src={getImageUrl(event.bannerImage)}
+            alt={event.title}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#171411]/90 via-[#171411]/35 to-transparent" />
 
-        <div className="absolute bottom-8 left-0 right-0 max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-3 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="px-3.5 py-1 rounded-full text-xs font-bold bg-[#da352b] text-white">
-                {event.category}
-              </span>
-              {event.averageRating > 0 && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#f4e9d2] text-[#232323]">
-                  <Star className="w-3.5 h-3.5 fill-[#da352b] text-[#da352b]" />
-                  {event.averageRating.toFixed(1)} ({event.reviewCount} reviews)
+          <div className="absolute bottom-6 sm:bottom-8 left-5 right-5 sm:left-8 sm:right-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-3 max-w-3xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-3.5 py-1 rounded-full text-xs font-semibold liquid-bubble text-white">
+                  {event.category}
                 </span>
+                {event.averageRating > 0 && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-white/90 text-[#171411] tabular-nums">
+                    <Star className="w-3.5 h-3.5 fill-[#a8670c] text-[#a8670c]" />
+                    {event.averageRating.toFixed(1)} ({event.reviewCount} reviews)
+                  </span>
+                )}
+              </div>
+              <h1 className="font-semibold text-2xl sm:text-5xl tracking-[-0.035em] text-white leading-tight">
+                {event.title}
+              </h1>
+              {event.subtitle && <p className="text-white/80 text-sm sm:text-base">{event.subtitle}</p>}
+            </div>
+
+            <button
+              onClick={() => toggleWishlist(event._id)}
+              className={`self-start md:self-end px-5 py-2.5 rounded-full flex items-center gap-2 text-xs font-semibold cursor-pointer transition-all shadow-md ${
+                isWishlisted(event._id)
+                  ? 'bg-[#cf3f3a] text-white'
+                  : 'bg-white text-[#171411] hover:bg-[#ffe2d4]'
+              }`}
+            >
+              <Heart className={`w-4 h-4 ${isWishlisted(event._id) ? 'fill-current' : ''}`} />
+              {isWishlisted(event._id) ? 'Saved' : 'Save Event'}
+            </button>
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          <div className="lg:col-span-7 space-y-6">
+            <div className="glass-card rounded-[26px] p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="flex items-start gap-3 glass-subrow p-3.5 rounded-2xl">
+                <Calendar className="w-5 h-5 text-[#d9582b] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs text-[#5d554d] font-medium">Date</p>
+                  <p className="text-sm font-semibold text-[#171411] tabular-nums">{formatDate(event.startDate)}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 glass-subrow p-3.5 rounded-2xl">
+                <Clock className="w-5 h-5 text-[#a8670c] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs text-[#5d554d] font-medium">Timing</p>
+                  <p className="text-sm font-semibold text-[#171411] tabular-nums">
+                    {event.startTime} – {event.endTime}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 glass-subrow p-3.5 rounded-2xl">
+                <MapPin className="w-5 h-5 text-[#d9582b] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs text-[#5d554d] font-medium">Venue</p>
+                  <p className="text-sm font-semibold text-[#171411]">
+                    {event.venue}, {event.city}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="glass-card rounded-[26px] p-6 sm:p-7 space-y-4">
+              <h2 className="font-semibold text-xl tracking-[-0.02em] text-[#171411]">About This Experience</h2>
+              <p className="text-[#2f2a25] text-sm sm:text-base leading-relaxed whitespace-pre-line">
+                {event.description}
+              </p>
+              {event.address && (
+                <p className="text-xs text-[#5d554d] pt-2">
+                  <strong className="text-[#171411]">Full Address:</strong> {event.address}
+                </p>
               )}
             </div>
-            <h1 className="font-editorial font-bold text-3xl sm:text-5xl text-[#f6f4f2] leading-tight">
-              {event.title}
-            </h1>
-            {event.subtitle && <p className="text-[#f4e9d2]/90 text-sm sm:text-base">{event.subtitle}</p>}
-          </div>
 
-          <button
-            onClick={() => toggleWishlist(event._id)}
-            className={`self-start md:self-end px-5 py-2.5 rounded-full flex items-center gap-2 text-xs font-bold cursor-pointer transition-colors ${
-              isWishlisted(event._id) ? 'bg-[#da352b] text-white' : 'bg-[#f6f4f2] text-[#232323] hover:bg-[#f4e9d2]'
-            }`}
-          >
-            <Heart className={`w-4 h-4 ${isWishlisted(event._id) ? 'fill-current' : ''}`} />
-            {isWishlisted(event._id) ? 'Saved' : 'Save Event'}
-          </button>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-7 space-y-6">
-          <div className="bg-white border border-[#232323]/12 rounded-2xl p-6 grid grid-cols-1 sm:grid-cols-3 gap-5 shadow-xs">
-            <div className="flex items-start gap-3">
-              <Calendar className="w-5 h-5 text-[#da352b] shrink-0 mt-0.5" />
-              <div>
-                <p className="text-xs text-[#232323]/60 font-medium">Date</p>
-                <p className="text-sm font-bold text-[#232323]">{formatDate(event.startDate)}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <Clock className="w-5 h-5 text-[#8a6220] shrink-0 mt-0.5" />
-              <div>
-                <p className="text-xs text-[#232323]/60 font-medium">Timing</p>
-                <p className="text-sm font-bold text-[#232323]">
-                  {event.startTime} – {event.endTime}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <MapPin className="w-5 h-5 text-[#da352b] shrink-0 mt-0.5" />
-              <div>
-                <p className="text-xs text-[#232323]/60 font-medium">Venue</p>
-                <p className="text-sm font-bold text-[#232323]">
-                  {event.venue}, {event.city}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white border border-[#232323]/12 rounded-2xl p-7 space-y-4">
-            <h2 className="font-editorial font-bold text-2xl text-[#232323]">About This Experience</h2>
-            <p className="text-[#232323]/80 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-              {event.description}
-            </p>
-            {event.address && (
-              <p className="text-xs text-[#232323]/65 pt-2">
-                <strong className="text-[#232323]">Full Address:</strong> {event.address}
-              </p>
-            )}
-          </div>
-
-          {event.highlights?.length > 0 && (
-            <div className="bg-white border border-[#232323]/12 rounded-2xl p-7 space-y-4">
-              <h2 className="font-editorial font-bold text-2xl text-[#232323]">Key Highlights</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {event.highlights.map((item, i) => (
-                  <div key={i} className="flex items-start gap-2.5 p-3 rounded-xl bg-[#f6f4f2] border border-[#232323]/10">
-                    <CheckCircle2 className="w-4 h-4 text-[#da352b] shrink-0 mt-0.5" />
-                    <span className="text-sm text-[#232323] font-medium">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {event.schedule?.length > 0 && (
-            <div className="bg-white border border-[#232323]/12 rounded-2xl p-7 space-y-5">
-              <h2 className="font-editorial font-bold text-2xl text-[#232323]">Event Schedule</h2>
-              <div className="space-y-4 border-l-2 border-[#da352b]/40 pl-5">
-                {event.schedule.map((slot, i) => (
-                  <div key={i} className="relative">
-                    <span className="absolute -left-[27px] top-1.5 w-3 h-3 rounded-full bg-[#da352b]" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#8a6220]">{slot.time}</span>
-                    <h4 className="font-bold text-[#232323] text-base">{slot.title}</h4>
-                    {slot.speaker && <p className="text-xs text-[#232323]/65">By {slot.speaker}</p>}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="bg-[#f4e9d2] border border-[#232323]/12 rounded-2xl p-6 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-[#232323] flex items-center justify-center text-[#f2d9a1] font-editorial font-bold text-xl">
-              {(event.organizer?.organizationName || event.organizer?.name || 'E')[0]}
-            </div>
-            <div>
-              <p className="text-xs text-[#5f4b33] flex items-center gap-1 font-semibold">
-                <UserCheck className="w-3.5 h-3.5 text-emerald-700" /> Verified Organizer
-              </p>
-              <h4 className="font-editorial font-bold text-lg text-[#1a0e05]">
-                {event.organizer?.organizationName || event.organizer?.name}
-              </h4>
-            </div>
-          </div>
-
-          <div className="bg-white border border-[#232323]/12 rounded-2xl p-7 space-y-6">
-            <h2 className="font-editorial font-bold text-2xl text-[#232323]">Attendee Reviews</h2>
-
-            <form onSubmit={handleReviewSubmit} className="space-y-3 p-4 rounded-2xl bg-[#f6f4f2] border border-[#232323]/10">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#232323]">Rate this event</span>
-                <div className="flex gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button type="button" key={star} onClick={() => setRating(star)} className="cursor-pointer">
-                      <Star
-                        className={`w-5 h-5 ${star <= rating ? 'fill-[#da352b] text-[#da352b]' : 'text-[#232323]/25'}`}
-                      />
-                    </button>
+            {event.highlights?.length > 0 && (
+              <div className="glass-card rounded-[26px] p-6 sm:p-7 space-y-4">
+                <h2 className="font-semibold text-xl tracking-[-0.02em] text-[#171411]">Key Highlights</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {event.highlights.map((item, i) => (
+                    <div key={i} className="flex items-start gap-2.5 p-3.5 rounded-2xl glass-subrow">
+                      <CheckCircle2 className="w-4 h-4 text-[#d9582b] shrink-0 mt-0.5" />
+                      <span className="text-sm text-[#171411] font-medium">{item}</span>
+                    </div>
                   ))}
                 </div>
               </div>
-              <textarea
-                rows={2}
-                required
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                placeholder="Share your thoughts about the speakers, venue, or experience..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#232323]/15 text-sm text-[#232323] focus:outline-none focus:border-[#da352b]"
-              />
-              <button
-                type="submit"
-                disabled={submittingReview}
-                className="px-5 py-2 rounded-full bg-[#232323] hover:bg-[#da352b] text-white font-bold text-xs cursor-pointer transition-colors"
-              >
-                {submittingReview ? 'Posting...' : 'Post Review'}
-              </button>
-            </form>
+            )}
 
-            <div className="space-y-3">
-              {reviews.length === 0 ? (
-                <p className="text-sm text-[#232323]/60">No reviews yet. Be the first to review!</p>
-              ) : (
-                reviews.map((rev) => (
-                  <div key={rev._id} className="p-4 rounded-xl bg-[#f6f4f2] border border-[#232323]/8 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-[#232323]">{rev.user?.name || 'Attendee'}</span>
-                        <span className="inline-flex items-center gap-0.5 text-xs font-bold text-[#da352b]">
-                          <Star className="w-3.5 h-3.5 fill-[#da352b] text-[#da352b]" />
-                          {rev.rating}
-                        </span>
-                      </div>
-                      {user && (user.role === 'admin' || user._id === rev.user?._id) && (
-                        <button
-                          onClick={() => handleDeleteReview(rev._id)}
-                          className="text-[#232323]/45 hover:text-[#da352b] cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
+            {event.schedule?.length > 0 && (
+              <div className="glass-card rounded-[26px] p-6 sm:p-7 space-y-5">
+                <h2 className="font-semibold text-xl tracking-[-0.02em] text-[#171411]">Event Schedule</h2>
+                <div className="space-y-4 border-l-2 border-[#d9582b]/40 pl-5">
+                  {event.schedule.map((slot, i) => (
+                    <div key={i} className="relative">
+                      <span className="absolute -left-[27px] top-1.5 w-3 h-3 rounded-full bg-[#d9582b] ring-4 ring-white/70" />
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[#d9582b]">{slot.time}</span>
+                      <h4 className="font-semibold text-[#171411] text-base">{slot.title}</h4>
+                      {slot.speaker && <p className="text-xs text-[#5d554d]">By {slot.speaker}</p>}
                     </div>
-                    <p className="text-sm text-[#232323]/80">{rev.comment}</p>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Sticky Booking Panel */}
-        <div className="lg:col-span-5 lg:sticky lg:top-24">
-          <div className="bg-white rounded-3xl p-6 border-2 border-[#232323]/15 space-y-6 shadow-lg">
-            <div className="flex items-center justify-between">
-              <h3 className="font-editorial font-bold text-2xl text-[#232323] flex items-center gap-2">
-                <Ticket className="w-5 h-5 text-[#da352b]" /> Select Your Pass
-              </h3>
-              <span className="text-xs font-semibold text-[#232323]/60">
-                {event.totalCapacity - event.totalSold} seats left
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              {event.ticketTiers.map((tier) => {
-                const left = tier.quantity - tier.sold;
-                const active = selectedTier?._id === tier._id;
-                return (
-                  <button
-                    key={tier._id}
-                    type="button"
-                    disabled={left <= 0}
-                    onClick={() => {
-                      setSelectedTierId(tier._id);
-                      setQuantity(1);
-                    }}
-                    className={`w-full text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
-                      active
-                        ? 'bg-[#f4e9d2] border-[#da352b]'
-                        : 'bg-[#f6f4f2] border-transparent hover:border-[#232323]/20'
-                    } ${left <= 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-editorial font-bold text-lg text-[#232323]">{tier.name}</span>
-                      <span className="font-editorial font-bold text-lg text-[#da352b]">
-                        {formatCurrency(tier.price)}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#232323]/65 mt-0.5 font-medium">
-                      {left > 0 ? `${left} seats remaining` : 'Sold Out'}
-                    </p>
-                    {tier.perks?.length > 0 && (
-                      <ul className="mt-2.5 flex flex-wrap gap-1.5">
-                        {tier.perks.map((p, idx) => (
-                          <li
-                            key={idx}
-                            className="text-[11px] px-2.5 py-0.5 rounded-full bg-white text-[#232323]/80 border border-[#232323]/10 font-medium"
-                          >
-                            {p}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {selectedTier && (
-              <div className="pt-4 space-y-4 border-t border-[#232323]/10">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-[#232323]/80 font-semibold">Quantity</span>
-                  <div className="flex items-center gap-3 bg-[#f6f4f2] border border-[#232323]/12 px-3 py-1.5 rounded-full">
-                    <button
-                      type="button"
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="w-7 h-7 rounded-full bg-white hover:bg-[#232323] hover:text-white text-[#232323] font-bold cursor-pointer transition-colors"
-                    >
-                      -
-                    </button>
-                    <span className="font-bold text-[#232323] w-5 text-center">{quantity}</span>
-                    <button
-                      type="button"
-                      onClick={() => setQuantity((q) => Math.min(Math.min(10, availableInTier), q + 1))}
-                      className="w-7 h-7 rounded-full bg-white hover:bg-[#232323] hover:text-white text-[#232323] font-bold cursor-pointer transition-colors"
-                    >
-                      +
-                    </button>
-                  </div>
+                  ))}
                 </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-[#232323]/70 font-medium">Total Amount</span>
-                  <span className="font-editorial font-bold text-3xl text-[#232323]">
-                    {formatCurrency(selectedTier.price * quantity)}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={availableInTier <= 0}
-                  onClick={handleBookClick}
-                  className="w-full py-3.5 rounded-full bg-[#232323] hover:bg-[#da352b] text-[#f6f4f2] font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  {availableInTier <= 0 ? 'Tier Sold Out' : 'Proceed to Checkout'}
-                </button>
               </div>
             )}
+
+            <div className="glass-card rounded-[24px] p-5 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#f07446] to-[#d9582b] flex items-center justify-center text-white font-semibold text-lg shadow-sm">
+                {(event.organizer?.organizationName || event.organizer?.name || 'E')[0]}
+              </div>
+              <div>
+                <p className="text-xs text-[#16895a] flex items-center gap-1 font-semibold">
+                  <UserCheck className="w-3.5 h-3.5" /> Verified Organizer
+                </p>
+                <h4 className="font-semibold text-lg text-[#171411]">
+                  {event.organizer?.organizationName || event.organizer?.name}
+                </h4>
+              </div>
+            </div>
+
+            <div className="glass-card rounded-[26px] p-6 sm:p-7 space-y-6">
+              <h2 className="font-semibold text-xl tracking-[-0.02em] text-[#171411]">Attendee Reviews</h2>
+
+              <form onSubmit={handleReviewSubmit} className="space-y-3 p-4 rounded-2xl glass-subrow">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#171411]">Rate this event</span>
+                  <div className="flex gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button type="button" key={star} onClick={() => setRating(star)} className="cursor-pointer">
+                        <Star
+                          className={`w-5 h-5 ${star <= rating ? 'fill-[#a8670c] text-[#a8670c]' : 'text-[#8a8279]/40'}`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <textarea
+                  rows={2}
+                  required
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="Share your thoughts about the speakers, venue, or experience..."
+                  className="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={submittingReview}
+                  className="px-5 py-2 rounded-full bg-[#171411] hover:bg-[#d9582b] text-white font-semibold text-xs cursor-pointer transition-colors"
+                >
+                  {submittingReview ? 'Posting...' : 'Post Review'}
+                </button>
+              </form>
+
+              <div className="space-y-3">
+                {reviews.length === 0 ? (
+                  <p className="text-sm text-[#5d554d]">No reviews yet. Be the first to review!</p>
+                ) : (
+                  reviews.map((rev) => (
+                    <div key={rev._id} className="p-4 rounded-2xl glass-subrow space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-sm text-[#171411]">{rev.user?.name || 'Attendee'}</span>
+                          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#a8670c]">
+                            <Star className="w-3.5 h-3.5 fill-[#a8670c] text-[#a8670c]" />
+                            {rev.rating}
+                          </span>
+                        </div>
+                        {user && (user.role === 'admin' || user._id === rev.user?._id) && (
+                          <button
+                            onClick={() => handleDeleteReview(rev._id)}
+                            className="text-[#8a8279] hover:text-[#cf3f3a] cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                      <p className="text-sm text-[#2f2a25]">{rev.comment}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Sticky Booking Glass Card */}
+          <div className="lg:col-span-5 lg:sticky lg:top-24">
+            <div className="glass-card rounded-[28px] p-6 space-y-6">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-xl tracking-[-0.02em] text-[#171411] flex items-center gap-2">
+                  <Ticket className="w-5 h-5 text-[#d9582b]" /> Select Your Pass
+                </h3>
+                <span className="text-xs font-semibold text-[#16895a] bg-[#16895a]/12 px-2.5 py-1 rounded-full tabular-nums">
+                  {event.totalCapacity - event.totalSold} seats left
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {event.ticketTiers.map((tier) => {
+                  const left = tier.quantity - tier.sold;
+                  const active = selectedTier?._id === tier._id;
+                  return (
+                    <button
+                      key={tier._id}
+                      type="button"
+                      disabled={left <= 0}
+                      onClick={() => {
+                        setSelectedTierId(tier._id);
+                        setQuantity(1);
+                      }}
+                      className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+                        active
+                          ? 'bg-[#d9582b]/12 border-[#d9582b] shadow-xs'
+                          : 'glass-subrow hover:border-white'
+                      } ${left <= 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-base text-[#171411]">{tier.name}</span>
+                        <span className="font-semibold text-lg text-[#b23e16] tabular-nums">
+                          {formatCurrency(tier.price)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#5d554d] mt-0.5 font-medium tabular-nums">
+                        {left > 0 ? `${left} seats remaining` : 'Sold Out'}
+                      </p>
+                      {tier.perks?.length > 0 && (
+                        <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                          {tier.perks.map((p, idx) => (
+                            <li
+                              key={idx}
+                              className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/85 text-[#2f2a25] border border-[#281e14]/10 font-medium"
+                            >
+                              {p}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedTier && (
+                <div className="pt-4 space-y-4 border-t border-[#281e14]/10">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-[#2f2a25] font-semibold">Quantity</span>
+                    <div className="flex items-center gap-3 glass-subrow px-3 py-1.5 rounded-full">
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        className="w-7 h-7 rounded-full bg-white hover:bg-[#171411] hover:text-white text-[#171411] font-bold cursor-pointer transition-colors"
+                      >
+                        -
+                      </button>
+                      <span className="font-semibold text-[#171411] w-5 text-center tabular-nums">{quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => Math.min(Math.min(10, availableInTier), q + 1))}
+                        className="w-7 h-7 rounded-full bg-white hover:bg-[#171411] hover:text-white text-[#171411] font-bold cursor-pointer transition-colors"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-[#5d554d] font-medium">Total Amount</span>
+                    <span className="font-semibold text-3xl tracking-[-0.03em] text-[#171411] tabular-nums">
+                      {formatCurrency(selectedTier.price * quantity)}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={availableInTier <= 0}
+                    onClick={handleBookClick}
+                    className="w-full py-3.5 rounded-full bg-[#171411] hover:bg-[#d9582b] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer shadow-md"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    {availableInTier <= 0 ? 'Tier Sold Out' : 'Proceed to Checkout'}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

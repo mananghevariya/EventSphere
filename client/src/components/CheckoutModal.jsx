@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { X, CreditCard, ShieldCheck, Sparkles, Loader2, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -80,7 +81,7 @@ export default function CheckoutModal({ event, tier, quantity, onClose, onSucces
           modal: {
             ondismiss: () => setGatewayOpen(false),
           },
-          theme: { color: '#da352b' },
+          theme: { color: '#d9582b' },
         });
         setGatewayOpen(true);
         rzp.open();
@@ -112,49 +113,53 @@ export default function CheckoutModal({ event, tier, quantity, onClose, onSucces
 
   if (gatewayOpen) return null;
 
-  return (
+  const modalContent = (
     <div
       data-lenis-prevent
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0e0805]/70 backdrop-blur-sm overflow-y-auto"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#171411]/65 backdrop-blur-md overflow-y-auto"
     >
       <motion.div
         initial={{ opacity: 1, scale: 0.94, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="w-full max-w-lg rounded-3xl bg-[#f6f4f2] text-[#232323] border border-[#232323]/15 overflow-hidden shadow-2xl my-auto"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg rounded-[28px] glass-modal text-white overflow-hidden my-auto max-h-[92dvh] flex flex-col"
       >
-        <div className="px-6 py-5 border-b border-[#232323]/10 flex items-center justify-between bg-[#0e0805] text-[#f4e9d2]">
-          <div className="flex items-center gap-2.5">
-            <CreditCard className="w-5 h-5 text-[#d4a55b]" />
+        <div className="px-6 py-5 border-b border-white/12 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="w-9 h-9 rounded-full liquid-bubble flex items-center justify-center">
+              <CreditCard className="w-4 h-4 text-white" />
+            </span>
             <div>
-              <h3 className="font-editorial font-bold text-lg text-[#f2d9a1]">Secure Checkout</h3>
-              <p className="text-xs text-[#baa98c]">Instant QR code + PDF boarding pass</p>
+              <h3 className="font-semibold text-lg text-white">Secure Checkout</h3>
+              <p className="text-xs text-white/65">Instant QR code + PDF boarding pass</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 rounded-full hover:bg-white/10 text-[#f4e9d2] cursor-pointer">
+          <button onClick={onClose} className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleConfirmBooking} noValidate className="p-6 space-y-5">
-          <div className="p-4 rounded-2xl bg-white border border-[#232323]/12 space-y-2">
+        <form onSubmit={handleConfirmBooking} noValidate className="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1">
+          <div className="p-4 rounded-2xl glass-modal-sub space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-[#232323] font-bold">{event.title}</span>
+              <span className="text-white font-semibold">{event.title}</span>
             </div>
-            <div className="flex justify-between text-xs text-[#232323]/70">
+            <div className="flex justify-between text-xs text-white/70 tabular-nums">
               <span>
                 {tier.name} × {quantity}
               </span>
               <span>{formatCurrency(tier.price)} each</span>
             </div>
-            <div className="pt-2 border-t border-[#232323]/10 flex justify-between items-center">
-              <span className="text-sm font-medium text-[#232323]/80">Total Payable</span>
-              <span className="font-editorial font-bold text-2xl text-[#da352b]">{formatCurrency(totalAmount)}</span>
+            <div className="pt-2 border-t border-white/12 flex justify-between items-center">
+              <span className="text-sm font-medium text-white/80">Total Payable</span>
+              <span className="font-semibold text-2xl text-[#ff9f78] tabular-nums">{formatCurrency(totalAmount)}</span>
             </div>
           </div>
 
           <div className="space-y-3">
             <div>
-              <label className="text-xs text-[#232323]/80 font-semibold block mb-1">Attendee Name *</label>
+              <label className="text-xs text-white/75 font-semibold block mb-1">Attendee Name *</label>
               <input
                 type="text"
                 value={attendeeName}
@@ -162,14 +167,14 @@ export default function CheckoutModal({ event, tier, quantity, onClose, onSucces
                   setAttendeeName(e.target.value);
                   setErrors((p) => ({ ...p, name: '' }));
                 }}
-                className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#232323]/15 text-sm text-[#232323] focus:outline-none focus:border-[#da352b]"
+                className="w-full px-4 py-2.5 rounded-xl glass-modal-input text-sm"
               />
-              {errors.name && <p className="text-xs text-[#da352b] font-semibold mt-1">{errors.name}</p>}
+              {errors.name && <p className="text-xs text-[#ff8b85] font-semibold mt-1">{errors.name}</p>}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-[#232323]/80 font-semibold block mb-1">Email for Ticket *</label>
+                <label className="text-xs text-white/75 font-semibold block mb-1">Email for Ticket *</label>
                 <input
                   type="email"
                   value={attendeeEmail}
@@ -177,14 +182,14 @@ export default function CheckoutModal({ event, tier, quantity, onClose, onSucces
                     setAttendeeEmail(e.target.value);
                     setErrors((p) => ({ ...p, email: '' }));
                   }}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#232323]/15 text-sm text-[#232323] focus:outline-none focus:border-[#da352b]"
+                  className="w-full px-4 py-2.5 rounded-xl glass-modal-input text-sm"
                 />
-                {errors.email && <p className="text-xs text-[#da352b] font-semibold mt-1">{errors.email}</p>}
+                {errors.email && <p className="text-xs text-[#ff8b85] font-semibold mt-1">{errors.email}</p>}
               </div>
               <div>
-                <label className="text-xs text-[#232323]/80 font-semibold block mb-1">Indian Mobile *</label>
-                <div className="flex items-center rounded-xl bg-white border border-[#232323]/15 overflow-hidden">
-                  <span className="px-2.5 py-2.5 text-xs font-bold text-[#232323] bg-[#f4e9d2] border-r border-[#232323]/12">
+                <label className="text-xs text-white/75 font-semibold block mb-1">Indian Mobile *</label>
+                <div className="flex items-center rounded-xl glass-modal-input overflow-hidden">
+                  <span className="px-2.5 py-2.5 text-xs font-bold text-[#ff9f78] bg-[#f07446]/15 border-r border-white/12">
                     +91
                   </span>
                   <input
@@ -196,16 +201,16 @@ export default function CheckoutModal({ event, tier, quantity, onClose, onSucces
                       setErrors((p) => ({ ...p, phone: '' }));
                     }}
                     placeholder="9876543210"
-                    className="w-full px-3 py-2.5 bg-transparent text-sm text-[#232323] focus:outline-none"
+                    className="w-full px-3 py-2.5 bg-transparent text-sm text-white placeholder:text-white/40 focus:outline-none tabular-nums"
                   />
                 </div>
-                {errors.phone && <p className="text-xs text-[#da352b] font-semibold mt-1">{errors.phone}</p>}
+                {errors.phone && <p className="text-xs text-[#ff8b85] font-semibold mt-1">{errors.phone}</p>}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-emerald-900 bg-emerald-100 border border-emerald-300 px-3.5 py-2.5 rounded-xl">
-            <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-700" />
+          <div className="flex items-center gap-2 text-xs text-[#ff9f78] bg-[#d9582b]/20 border border-[#f07446]/30 px-3.5 py-2.5 rounded-xl font-medium">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>
               {totalAmount === 0
                 ? 'Free community pass — instant confirmation with QR e-ticket.'
@@ -216,7 +221,7 @@ export default function CheckoutModal({ event, tier, quantity, onClose, onSucces
           <button
             type="submit"
             disabled={processing}
-            className="w-full py-3.5 rounded-full bg-[#232323] hover:bg-[#da352b] text-[#f6f4f2] font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+            className="w-full py-3.5 rounded-full bg-white hover:bg-[#ffe2d4] text-[#171411] font-semibold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer shadow-lg"
           >
             {processing ? (
               <>
@@ -234,4 +239,6 @@ export default function CheckoutModal({ event, tier, quantity, onClose, onSucces
       </motion.div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 }

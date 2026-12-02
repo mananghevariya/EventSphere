@@ -23,7 +23,7 @@ export function ScrollProgressBar() {
   return (
     <motion.div
       style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[3px] z-50 origin-left bg-gradient-to-r from-[#da352b] via-[#d4a55b] to-[#232323]"
+      className="fixed top-0 left-0 right-0 h-[3px] z-50 origin-left bg-gradient-to-r from-[#f07446] via-[#d9582b] to-[#b23e16]"
     />
   );
 }
@@ -84,56 +84,48 @@ export function ParallaxLayer({ children, speed = 45, className = '' }) {
 }
 
 /**
- * Kinetic horizontal typography ribbon linked to vertical scroll.
+ * Continuous auto-rolling kinetic glass ribbon (loops seamlessly even without page scrolling).
  */
 export function ScrollKineticBand({
   text = '2026 • SHINE • DANCE • RESERVE • EXPERIENCE LIVE •',
-  dark = false,
+  dark = true,
 }) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const x = useTransform(scrollYProgress, [0, 1], ['0%', '-24%']);
-
   return (
     <div
-      ref={ref}
-      className={`overflow-hidden border-y py-5 select-none ${
-        dark ? 'bg-[#0e0805] border-[#f2d9a1]/20' : 'bg-[#f4e9d2] border-[#232323]/15'
+      className={`group overflow-hidden border-y py-3.5 sm:py-4 select-none backdrop-blur-xl ${
+        dark
+          ? 'bg-[#1a130e]/72 border-white/15 text-[#ff9f78]'
+          : 'bg-[#1a130e]/78 border-white/20 text-white'
       }`}
     >
-      <motion.div style={{ x }} className="flex whitespace-nowrap gap-10 items-center">
-        {[1, 2, 3, 4].map((i) => (
+      <div className="animate-marquee-left flex whitespace-nowrap items-center">
+        {[1, 2, 3, 4, 5, 6].map((i) => (
           <span
             key={i}
-            className={`font-editorial italic font-semibold text-3xl sm:text-5xl tracking-tight ${
-              dark ? 'text-[#f2d9a1]' : 'text-[#232323]'
-            }`}
+            className="inline-flex items-center gap-8 pr-8 font-semibold text-base sm:text-2xl tracking-[-0.01em]"
           >
-            {text}
+            <span>{text}</span>
           </span>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 }
 
 /**
- * Le Borrel inspired mirror-tile checkerboard architectural divider between light and dark stages.
+ * Frosted prismatic divider seam between dark glass hero/showcase and light frosted surfaces.
  */
-export function MosaicSeam({ topColor = '#f6f4f2', bottomColor = '#0e0805', accent = '#d4a55b' }) {
+export function MosaicSeam({ topColor = 'rgba(255,255,255,0.2)', bottomColor = 'rgba(23,20,17,0.72)', accent = '#f07446' }) {
   const cols = 28;
   return (
-    <div className="w-full overflow-hidden select-none" style={{ backgroundColor: bottomColor }}>
-      <div className="grid grid-cols-14 sm:grid-cols-28 h-6 sm:h-8">
+    <div className="w-full overflow-hidden select-none backdrop-blur-md" style={{ backgroundColor: bottomColor }}>
+      <div className="grid grid-cols-14 sm:grid-cols-28 h-5 sm:h-7">
         {Array.from({ length: cols }).map((_, idx) => (
           <div
             key={idx}
             style={{
               backgroundColor: idx % 3 === 0 ? accent : idx % 2 === 0 ? topColor : bottomColor,
-              opacity: idx % 3 === 0 ? 0.35 : 1,
+              opacity: idx % 3 === 0 ? 0.38 : 0.65,
             }}
           />
         ))}
@@ -143,7 +135,7 @@ export function MosaicSeam({ topColor = '#f6f4f2', bottomColor = '#0e0805', acce
 }
 
 /**
- * Subtle warm cursor spotlight card with smooth hover elevation.
+ * Subtle mint-glass cursor spotlight card with smooth hover elevation.
  */
 export function SpotlightCard({ children, className = '' }) {
   const mouseX = useMotionValue(-300);
@@ -155,7 +147,7 @@ export function SpotlightCard({ children, className = '' }) {
     mouseY.set(e.clientY - rect.top);
   };
 
-  const background = useMotionTemplate`radial-gradient(320px circle at ${mouseX}px ${mouseY}px, rgba(212, 165, 91, 0.14), transparent 75%)`;
+  const background = useMotionTemplate`radial-gradient(320px circle at ${mouseX}px ${mouseY}px, rgba(217, 88, 43, 0.14), transparent 75%)`;
 
   return (
     <motion.div

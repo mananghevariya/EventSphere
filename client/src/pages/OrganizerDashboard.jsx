@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Plus,
   QrCode,
@@ -18,6 +19,7 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGri
 import { Html5Qrcode } from 'html5-qrcode';
 import toast from 'react-hot-toast';
 import api, { formatDate } from '../utils/api';
+import GlassSelect from '../components/GlassSelect';
 
 const CATEGORIES = ['Tech & AI', 'Music & Arts', 'Business', 'Workshops', 'Sports', 'Cultural', 'Gaming'];
 
@@ -319,45 +321,54 @@ export default function OrganizerDashboard() {
   };
 
   return (
-    <div className="bg-[#f6f4f2] min-h-screen pt-28 pb-20 text-[#232323]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+    <div className="pt-6 pb-20 px-4 sm:px-7 text-[#171411]">
+      <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-[0.22em] text-[#da352b] font-bold">Organizer Studio</p>
-            <h1 className="font-editorial font-bold text-3xl sm:text-4xl text-[#232323] mt-1">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#ff9f78] font-semibold">Organizer Studio</p>
+            <h1 className="font-semibold text-3xl sm:text-4xl tracking-[-0.03em] text-white mt-1">
               Events, Analytics & Camera Check-In
             </h1>
           </div>
           <button
             onClick={openCreateModal}
-            className="px-6 py-3 rounded-full bg-[#232323] hover:bg-[#da352b] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer self-start sm:self-auto"
+            className="px-6 py-3 rounded-full bg-white hover:bg-[#ffe2d4] text-[#171411] font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition-all hover:scale-[1.02] cursor-pointer self-start sm:self-auto shadow-md"
           >
             <Plus className="w-4 h-4" /> Create New Event
           </button>
         </div>
 
-        {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Glassy v42 KPI Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
           {[
-            { label: 'My Events', value: events.length, icon: Calendar, color: 'text-[#da352b]' },
-            { label: 'Tickets Sold', value: totalSold, icon: Ticket, color: 'text-[#8a6220]' },
+            { label: 'My Events', value: events.length, icon: Calendar, color: 'text-[#d9582b]', sub: 'Active listings' },
+            { label: 'Tickets Sold', value: totalSold, icon: Ticket, color: 'text-[#a8670c]', sub: 'Passes reserved' },
             {
               label: 'Gross Revenue',
               value: `₹${totalRevenue.toLocaleString('en-IN')}`,
               icon: IndianRupee,
-              color: 'text-emerald-700',
+              color: 'text-[#16895a]',
+              sub: 'Confirmed orders',
             },
-            { label: 'Checked In', value: checkedInCount, icon: CheckCircle2, color: 'text-[#232323]' },
+            { label: 'Checked In', value: checkedInCount, icon: CheckCircle2, color: 'text-[#2f62dc]', sub: 'Verified at gate' },
           ].map((kpi, idx) => {
             const Icon = kpi.icon;
             return (
-              <div key={idx} className="bg-white border border-[#232323]/12 rounded-2xl p-5 flex items-center gap-4 shadow-xs">
-                <div className="w-11 h-11 rounded-full bg-[#f4e9d2] flex items-center justify-center shrink-0">
-                  <Icon className={`w-5 h-5 ${kpi.color}`} />
+              <div
+                key={idx}
+                className="group glass-card rounded-[24px] p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-white/95 transition-all"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs sm:text-sm font-medium text-[#2f2a25]">{kpi.label}</p>
+                  <div className="w-9 h-9 rounded-full bg-white/80 border border-[#281e14]/10 group-hover:bg-[#d9582b] group-hover:text-white group-hover:-rotate-12 flex items-center justify-center shrink-0 transition-all">
+                    <Icon className={`w-4 h-4 ${kpi.color} group-hover:text-white`} />
+                  </div>
                 </div>
                 <div>
-                  <p className="font-editorial font-bold text-2xl text-[#232323]">{kpi.value}</p>
-                  <p className="text-xs text-[#232323]/65 font-medium">{kpi.label}</p>
+                  <p className="font-semibold text-2xl sm:text-3xl tracking-[-0.035em] text-[#171411] tabular-nums">
+                    {kpi.value}
+                  </p>
+                  <p className="text-[11px] font-medium text-[#5d554d] mt-1">{kpi.sub}</p>
                 </div>
               </div>
             );
@@ -366,17 +377,19 @@ export default function OrganizerDashboard() {
 
         {/* Live QR Scanner + Recharts */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-6 bg-white border border-[#232323]/12 rounded-2xl p-6 space-y-4 shadow-xs">
+          <div className="lg:col-span-6 glass-card rounded-[26px] p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <QrCode className="w-5 h-5 text-[#da352b]" />
-                <h2 className="font-editorial font-bold text-xl text-[#232323]">Live QR Ticket Check-In</h2>
+                <QrCode className="w-5 h-5 text-[#d9582b]" />
+                <h2 className="font-semibold text-lg sm:text-xl text-[#171411]">Live QR Ticket Check-In</h2>
               </div>
               <button
                 type="button"
                 onClick={scannerOpen ? stopCamera : startCamera}
-                className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                  scannerOpen ? 'bg-[#da352b] text-white' : 'bg-[#f4e9d2] hover:bg-[#232323] hover:text-white text-[#232323]'
+                className={`px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  scannerOpen
+                    ? 'bg-[#cf3f3a] text-white'
+                    : 'liquid-bubble text-white hover:opacity-90'
                 }`}
               >
                 {scannerOpen ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
@@ -385,7 +398,7 @@ export default function OrganizerDashboard() {
             </div>
 
             {scannerOpen && (
-              <div className="rounded-2xl overflow-hidden bg-[#0e0805] border border-[#232323]/20 p-2">
+              <div className="rounded-2xl overflow-hidden bg-[#171411] border border-white/25 p-2">
                 <div id="qr-reader-region" className="w-full" />
               </div>
             )}
@@ -402,11 +415,11 @@ export default function OrganizerDashboard() {
                 value={checkInCode}
                 onChange={(e) => setCheckInCode(e.target.value)}
                 placeholder="Booking code (e.g. ES-DEMO01)"
-                className="flex-1 px-4 py-3 rounded-full bg-[#f6f4f2] border border-[#232323]/15 text-sm text-[#232323] focus:outline-none focus:border-[#da352b]"
+                className="flex-1 px-4 py-3 rounded-full glass-input text-sm"
               />
               <button
                 type="submit"
-                className="px-6 py-3 rounded-full bg-[#232323] hover:bg-[#da352b] text-white font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors"
+                className="px-6 py-3 rounded-full bg-[#171411] hover:bg-[#d9582b] text-white font-semibold text-xs uppercase tracking-wider cursor-pointer transition-colors"
               >
                 Verify Code
               </button>
@@ -416,20 +429,18 @@ export default function OrganizerDashboard() {
               <div
                 className={`p-4 rounded-2xl border text-sm ${
                   !checkInResult.ok
-                    ? 'bg-rose-50 border-rose-300 text-rose-900'
+                    ? 'bg-[#cf3f3a]/12 border-[#cf3f3a]/30 text-[#cf3f3a]'
                     : checkInResult.alreadyCheckedIn
-                    ? 'bg-amber-50 border-amber-300 text-amber-900'
-                    : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                    ? 'bg-[#d69628]/16 border-[#d69628]/35 text-[#a8670c]'
+                    : 'bg-[#16895a]/14 border-[#16895a]/30 text-[#16895a]'
                 }`}
               >
-                <p className="font-bold">
-                  {checkInResult.ok && !checkInResult.alreadyCheckedIn
-                    ? 'Checked In — '
-                    : ''}
+                <p className="font-semibold">
+                  {checkInResult.ok && !checkInResult.alreadyCheckedIn ? 'Checked In — ' : ''}
                   {checkInResult.message}
                 </p>
                 {checkInResult.booking && (
-                  <p className="text-xs mt-1">
+                  <p className="text-xs mt-1 text-[#171411]">
                     Attendee: <strong>{checkInResult.booking.attendeeName}</strong> • {checkInResult.booking.tierName}{' '}
                     × {checkInResult.booking.quantity} ({checkInResult.booking.event?.title})
                   </p>
@@ -438,31 +449,31 @@ export default function OrganizerDashboard() {
             )}
           </div>
 
-          <div className="lg:col-span-6 bg-white border border-[#232323]/12 rounded-2xl p-6 space-y-4 shadow-xs">
+          <div className="lg:col-span-6 glass-card rounded-[26px] p-6 space-y-4">
             <div className="flex items-center gap-2.5">
-              <BarChart3 className="w-5 h-5 text-[#8a6220]" />
-              <h2 className="font-editorial font-bold text-xl text-[#232323]">Ticket Sales vs Capacity</h2>
+              <BarChart3 className="w-5 h-5 text-[#d9582b]" />
+              <h2 className="font-semibold text-lg sm:text-xl text-[#171411]">Ticket Sales vs Capacity</h2>
             </div>
             {chartData.length === 0 ? (
-              <p className="text-sm text-[#232323]/60 py-12 text-center">Create events to view live sales charts.</p>
+              <p className="text-sm text-[#5d554d] py-12 text-center">Create events to view live sales charts.</p>
             ) : (
               <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(35,35,35,0.1)" />
-                    <XAxis dataKey="name" stroke="#232323" fontSize={11} />
-                    <YAxis stroke="#232323" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(40,30,20,0.08)" />
+                    <XAxis dataKey="name" stroke="#5d554d" fontSize={11} />
+                    <YAxis stroke="#5d554d" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#232323',
-                        borderColor: '#d4a55b',
-                        borderRadius: '12px',
-                        color: '#f6f4f2',
+                        backgroundColor: 'rgba(23, 20, 17, 0.92)',
+                        borderColor: 'rgba(255, 255, 255, 0.2)',
+                        borderRadius: '14px',
+                        color: '#ffffff',
                         fontSize: '12px',
                       }}
                     />
-                    <Bar dataKey="Sold" fill="#da352b" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="Remaining" fill="#d4a55b" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="Sold" fill="#d9582b" radius={[8, 8, 0, 0]} />
+                    <Bar dataKey="Remaining" fill="#d69628" radius={[8, 8, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -471,16 +482,16 @@ export default function OrganizerDashboard() {
         </div>
 
         {/* My Events Table */}
-        <div className="bg-white border border-[#232323]/12 rounded-2xl p-6 space-y-4 overflow-x-auto shadow-xs">
-          <h2 className="font-editorial font-bold text-xl text-[#232323]">Your Events</h2>
+        <div className="glass-card rounded-[26px] p-6 space-y-4 overflow-x-auto">
+          <h2 className="font-semibold text-lg sm:text-xl text-[#171411]">Your Events</h2>
           {loading ? (
-            <div className="h-32 animate-pulse rounded-2xl bg-[#f4e9d2]/60" />
+            <div className="h-32 animate-pulse rounded-2xl glass-subrow" />
           ) : events.length === 0 ? (
-            <p className="text-sm text-[#232323]/65">No events created yet. Click "Create New Event" to launch one.</p>
+            <p className="text-sm text-[#5d554d]">No events created yet. Click "Create New Event" to launch one.</p>
           ) : (
             <table className="w-full text-left text-sm min-w-[680px]">
               <thead>
-                <tr className="text-xs uppercase text-[#232323]/60 border-b border-[#232323]/12">
+                <tr className="text-xs uppercase text-[#5d554d] border-b border-[#281e14]/10">
                   <th className="pb-3">Event</th>
                   <th className="pb-3">Date & City</th>
                   <th className="pb-3">Sold / Cap</th>
@@ -488,27 +499,27 @@ export default function OrganizerDashboard() {
                   <th className="pb-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#232323]/8">
+              <tbody className="divide-y divide-[#281e14]/8">
                 {events.map((ev) => (
-                  <tr key={ev._id} className="hover:bg-[#f6f4f2]/70">
+                  <tr key={ev._id} className="hover:bg-white/40 transition-colors">
                     <td className="py-3.5 pr-4">
-                      <p className="font-bold text-[#232323]">{ev.title}</p>
-                      <p className="text-xs text-[#232323]/60">{ev.category}</p>
+                      <p className="font-semibold text-[#171411]">{ev.title}</p>
+                      <p className="text-xs text-[#5d554d]">{ev.category}</p>
                     </td>
-                    <td className="py-3.5 text-[#232323]/80 text-xs">
+                    <td className="py-3.5 text-[#2f2a25] text-xs tabular-nums">
                       {formatDate(ev.startDate)} • {ev.city}
                     </td>
-                    <td className="py-3.5 text-[#232323] font-semibold">
+                    <td className="py-3.5 text-[#171411] font-semibold tabular-nums">
                       {ev.totalSold} / {ev.totalCapacity}
                     </td>
                     <td className="py-3.5">
                       <span
-                        className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
                           ev.status === 'approved'
-                            ? 'bg-emerald-100 text-emerald-800'
+                            ? 'bg-[#16895a]/14 text-[#16895a]'
                             : ev.status === 'pending'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-rose-100 text-rose-800'
+                            ? 'bg-[#d69628]/20 text-[#a8670c]'
+                            : 'bg-[#cf3f3a]/14 text-[#cf3f3a]'
                         }`}
                       >
                         {ev.status.toUpperCase()}
@@ -517,14 +528,14 @@ export default function OrganizerDashboard() {
                     <td className="py-3.5 text-right space-x-2">
                       <button
                         onClick={() => openEditModal(ev)}
-                        className="p-2 rounded-full bg-[#f4e9d2] hover:bg-[#232323] hover:text-white text-[#232323] cursor-pointer transition-colors"
+                        className="p-2 rounded-full glass-subrow hover:bg-[#171411] hover:text-white text-[#171411] cursor-pointer transition-colors"
                         title="Edit"
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDeleteEvent(ev._id)}
-                        className="p-2 rounded-full bg-rose-100 hover:bg-[#da352b] hover:text-white text-rose-700 cursor-pointer transition-colors"
+                        className="p-2 rounded-full bg-[#cf3f3a]/14 hover:bg-[#cf3f3a] hover:text-white text-[#cf3f3a] cursor-pointer transition-colors"
                         title="Delete"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -538,14 +549,14 @@ export default function OrganizerDashboard() {
         </div>
 
         {/* Recent Bookings */}
-        <div className="bg-white border border-[#232323]/12 rounded-2xl p-6 space-y-4 overflow-x-auto shadow-xs">
-          <h2 className="font-editorial font-bold text-xl text-[#232323]">Recent Ticket Orders</h2>
+        <div className="glass-card rounded-[26px] p-6 space-y-4 overflow-x-auto">
+          <h2 className="font-semibold text-lg sm:text-xl text-[#171411]">Recent Ticket Orders</h2>
           {bookings.length === 0 ? (
-            <p className="text-sm text-[#232323]/65">No ticket orders yet.</p>
+            <p className="text-sm text-[#5d554d]">No ticket orders yet.</p>
           ) : (
             <table className="w-full text-left text-sm min-w-[680px]">
               <thead>
-                <tr className="text-xs uppercase text-[#232323]/60 border-b border-[#232323]/12">
+                <tr className="text-xs uppercase text-[#5d554d] border-b border-[#281e14]/10">
                   <th className="pb-3">Code</th>
                   <th className="pb-3">Attendee</th>
                   <th className="pb-3">Event & Tier</th>
@@ -553,22 +564,26 @@ export default function OrganizerDashboard() {
                   <th className="pb-3">Check-In</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#232323]/8">
+              <tbody className="divide-y divide-[#281e14]/8">
                 {bookings.slice(0, 20).map((b) => (
-                  <tr key={b._id}>
-                    <td className="py-3 font-mono text-xs font-bold text-[#da352b]">{b.bookingCode}</td>
+                  <tr key={b._id} className="hover:bg-white/40 transition-colors">
+                    <td className="py-3 font-mono text-xs font-bold text-[#b23e16]">{b.bookingCode}</td>
                     <td className="py-3">
-                      <p className="text-[#232323] font-semibold">{b.attendeeName}</p>
-                      <p className="text-xs text-[#232323]/60">{b.attendeeEmail}</p>
+                      <p className="text-[#171411] font-semibold">{b.attendeeName}</p>
+                      <p className="text-xs text-[#5d554d]">{b.attendeeEmail}</p>
                     </td>
-                    <td className="py-3 text-xs text-[#232323]/80">
+                    <td className="py-3 text-xs text-[#2f2a25]">
                       {b.event?.title} ({b.tierName} × {b.quantity})
                     </td>
-                    <td className="py-3 font-bold text-[#232323]">₹{(b.totalAmount || 0).toLocaleString('en-IN')}</td>
+                    <td className="py-3 font-semibold text-[#171411] tabular-nums">
+                      ₹{(b.totalAmount || 0).toLocaleString('en-IN')}
+                    </td>
                     <td className="py-3">
                       <span
-                        className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
-                          b.checkedIn ? 'bg-emerald-100 text-emerald-800' : 'bg-[#f6f4f2] text-[#232323]/65'
+                        className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
+                          b.checkedIn
+                            ? 'bg-[#16895a]/14 text-[#16895a]'
+                            : 'bg-[#281e14]/8 text-[#5d554d]'
                         }`}
                       >
                         {b.checkedIn ? 'Checked In' : b.status === 'cancelled' ? 'Cancelled' : 'Pending'}
@@ -582,273 +597,311 @@ export default function OrganizerDashboard() {
         </div>
       </div>
 
-      {/* Create / Edit Event Modal (data-lenis-prevent enables native wheel scrolling inside modal) */}
-      {modalOpen && (
-        <div
-          data-lenis-prevent
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0e0805]/70 backdrop-blur-sm"
-        >
-          <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl bg-[#f6f4f2] text-[#232323] border border-[#232323]/15 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#232323]/10 px-6 sm:px-8 py-5 shrink-0 bg-[#f6f4f2]">
-              <h3 className="font-editorial font-bold text-2xl text-[#232323]">
-                {editingId ? 'Edit Event' : 'Launch New Event'}
-              </h3>
-              <button onClick={() => setModalOpen(false)} className="p-2 rounded-full hover:bg-[#232323]/10 cursor-pointer">
-                <X className="w-5 h-5 text-[#232323]" />
-              </button>
-            </div>
-
-            <form
-              onSubmit={handleSaveEvent}
-              noValidate
-              data-lenis-prevent
-              className="space-y-4 overflow-y-auto flex-1 px-6 sm:px-8 py-5"
+      {/* Create / Edit Event Frosted Modal (Portal + data-lenis-prevent enables smooth wheel & viewport centering) */}
+      {modalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            data-lenis-prevent
+            onClick={() => setModalOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#171411]/65 backdrop-blur-md"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-[28px] glass-modal text-white overflow-hidden"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="sm:col-span-2">
-                  <label className="text-xs font-semibold text-[#232323]/80 block mb-1">Event Title * (min 5 chars)</label>
-                  <input
-                    value={form.title}
-                    onChange={(e) => {
-                      setForm({ ...form, title: e.target.value });
-                      setFormErrors((p) => ({ ...p, title: '' }));
-                    }}
-                    className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-sm text-[#232323] ${
-                      formErrors.title ? 'border-[#da352b]' : 'border-[#232323]/15'
-                    }`}
-                  />
-                  {formErrors.title && <p className="text-xs text-[#da352b] font-semibold mt-1">{formErrors.title}</p>}
+              <div className="flex items-center justify-between border-b border-white/12 px-6 sm:px-8 py-5 shrink-0">
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-full liquid-bubble flex items-center justify-center">
+                    <Plus className="w-4 h-4 text-white" />
+                  </span>
+                  <div>
+                    <h3 className="font-semibold text-xl sm:text-2xl text-white">
+                      {editingId ? 'Edit Event' : 'Launch New Event'}
+                    </h3>
+                    <p className="text-xs text-white/60">Configure venue, timing, banner & pass tiers</p>
+                  </div>
                 </div>
-                <div className="sm:col-span-2">
-                  <label className="text-xs font-semibold text-[#232323]/80 block mb-1">Subtitle</label>
-                  <input
-                    value={form.subtitle}
-                    onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#232323]/15 text-sm text-[#232323]"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#232323]/80 block mb-1">Category *</label>
-                  <select
-                    value={form.category}
-                    onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#232323]/15 text-sm text-[#232323]"
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#232323]/80 block mb-1">City *</label>
-                  <input
-                    value={form.city}
-                    onChange={(e) => {
-                      setForm({ ...form, city: e.target.value });
-                      setFormErrors((p) => ({ ...p, city: '' }));
-                    }}
-                    placeholder="Ahmedabad, Bengaluru..."
-                    className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-sm text-[#232323] ${
-                      formErrors.city ? 'border-[#da352b]' : 'border-[#232323]/15'
-                    }`}
-                  />
-                  {formErrors.city && <p className="text-xs text-[#da352b] font-semibold mt-1">{formErrors.city}</p>}
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#232323]/80 block mb-1">Venue *</label>
-                  <input
-                    value={form.venue}
-                    onChange={(e) => {
-                      setForm({ ...form, venue: e.target.value });
-                      setFormErrors((p) => ({ ...p, venue: '' }));
-                    }}
-                    className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-sm text-[#232323] ${
-                      formErrors.venue ? 'border-[#da352b]' : 'border-[#232323]/15'
-                    }`}
-                  />
-                  {formErrors.venue && <p className="text-xs text-[#da352b] font-semibold mt-1">{formErrors.venue}</p>}
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#232323]/80 block mb-1">Start Date *</label>
-                  <input
-                    type="date"
-                    value={form.startDate}
-                    onChange={(e) => {
-                      setForm({ ...form, startDate: e.target.value });
-                      setFormErrors((p) => ({ ...p, startDate: '' }));
-                    }}
-                    className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-sm text-[#232323] ${
-                      formErrors.startDate ? 'border-[#da352b]' : 'border-[#232323]/15'
-                    }`}
-                  />
-                  {formErrors.startDate && (
-                    <p className="text-xs text-[#da352b] font-semibold mt-1">{formErrors.startDate}</p>
-                  )}
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#232323]/80 block mb-1">Start Time</label>
-                  <input
-                    value={form.startTime}
-                    onChange={(e) => setForm({ ...form, startTime: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#232323]/15 text-sm text-[#232323]"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#232323]/80 block mb-1">End Time</label>
-                  <input
-                    value={form.endTime}
-                    onChange={(e) => setForm({ ...form, endTime: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#232323]/15 text-sm text-[#232323]"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="text-xs font-semibold text-[#232323]/80 block mb-1">Description * (min 20 chars)</label>
-                  <textarea
-                    rows={3}
-                    value={form.description}
-                    onChange={(e) => {
-                      setForm({ ...form, description: e.target.value });
-                      setFormErrors((p) => ({ ...p, description: '' }));
-                    }}
-                    className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-sm text-[#232323] ${
-                      formErrors.description ? 'border-[#da352b]' : 'border-[#232323]/15'
-                    }`}
-                  />
-                  {formErrors.description && (
-                    <p className="text-xs text-[#da352b] font-semibold mt-1">{formErrors.description}</p>
-                  )}
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#232323]/80 block mb-1">Banner Image URL</label>
-                  <input
-                    value={form.bannerImage}
-                    onChange={(e) => {
-                      setForm({ ...form, bannerImage: e.target.value });
-                      setFormErrors((p) => ({ ...p, bannerImage: '' }));
-                    }}
-                    placeholder="https://... (optional)"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#232323]/15 text-sm text-[#232323]"
-                  />
-                  {formErrors.bannerImage && (
-                    <p className="text-xs text-[#da352b] font-semibold mt-1">{formErrors.bannerImage}</p>
-                  )}
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#232323]/80 block mb-1">Or Upload Image</label>
-                  <label className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-dashed border-[#da352b]/50 text-xs text-[#da352b] font-semibold cursor-pointer">
-                    <Upload className="w-4 h-4" />
-                    <span className="truncate">{bannerFile ? bannerFile.name : 'Choose JPG/PNG/WEBP'}</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => setBannerFile(e.target.files?.[0] || null)}
-                    />
-                  </label>
-                </div>
+                <button
+                  onClick={() => setModalOpen(false)}
+                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
 
-              <div className="space-y-3 pt-2 border-t border-[#232323]/10">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold uppercase tracking-wider text-[#da352b]">Ticket Tiers</label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setForm({
-                        ...form,
-                        ticketTiers: [
-                          ...form.ticketTiers,
-                          { name: 'VIP Pass', price: 1499, quantity: 50, perksText: 'Front Row, Networking' },
-                        ],
-                      })
-                    }
-                    className="text-xs font-bold text-[#232323] hover:text-[#da352b] cursor-pointer"
-                  >
-                    + Add Tier
-                  </button>
-                </div>
-                {formErrors.tiers && <p className="text-xs text-[#da352b] font-semibold">{formErrors.tiers}</p>}
-
-                {form.ticketTiers.map((tier, idx) => (
-                  <div key={idx} className="grid grid-cols-12 gap-2 p-3 rounded-2xl bg-white border border-[#232323]/10">
+              <form
+                onSubmit={handleSaveEvent}
+                noValidate
+                data-lenis-prevent
+                className="space-y-4 overflow-y-auto flex-1 px-6 sm:px-8 py-5"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-semibold text-white/75 block mb-1">
+                      Event Title * (min 5 chars)
+                    </label>
                     <input
-                      required
-                      placeholder="Tier Name"
-                      value={tier.name}
+                      value={form.title}
                       onChange={(e) => {
-                        const copy = [...form.ticketTiers];
-                        copy[idx].name = e.target.value;
-                        setForm({ ...form, ticketTiers: copy });
+                        setForm({ ...form, title: e.target.value });
+                        setFormErrors((p) => ({ ...p, title: '' }));
                       }}
-                      className="col-span-5 px-3 py-2 rounded-lg bg-[#f6f4f2] text-xs text-[#232323] border border-[#232323]/12"
+                      placeholder="e.g. Global AI & Design Summit"
+                      className={`w-full px-3.5 py-2.5 rounded-xl glass-modal-input text-sm ${
+                        formErrors.title ? '!border-[#ff7b74]' : ''
+                      }`}
                     />
-                    <input
-                      type="number"
-                      min={0}
-                      required
-                      placeholder="Price"
-                      value={tier.price}
-                      onChange={(e) => {
-                        const copy = [...form.ticketTiers];
-                        copy[idx].price = e.target.value;
-                        setForm({ ...form, ticketTiers: copy });
-                      }}
-                      className="col-span-3 px-3 py-2 rounded-lg bg-[#f6f4f2] text-xs text-[#232323] border border-[#232323]/12"
-                    />
-                    <input
-                      type="number"
-                      min={1}
-                      required
-                      placeholder="Qty"
-                      value={tier.quantity}
-                      onChange={(e) => {
-                        const copy = [...form.ticketTiers];
-                        copy[idx].quantity = e.target.value;
-                        setForm({ ...form, ticketTiers: copy });
-                      }}
-                      className="col-span-3 px-3 py-2 rounded-lg bg-[#f6f4f2] text-xs text-[#232323] border border-[#232323]/12"
-                    />
-                    {form.ticketTiers.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setForm({
-                            ...form,
-                            ticketTiers: form.ticketTiers.filter((_, i) => i !== idx),
-                          })
-                        }
-                        className="col-span-1 flex items-center justify-center text-[#da352b] cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                    {formErrors.title && (
+                      <p className="text-xs text-[#ff8b85] font-semibold mt-1">{formErrors.title}</p>
                     )}
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-semibold text-white/75 block mb-1">Subtitle</label>
                     <input
-                      placeholder="Perks (comma separated)"
-                      value={tier.perksText}
-                      onChange={(e) => {
-                        const copy = [...form.ticketTiers];
-                        copy[idx].perksText = e.target.value;
-                        setForm({ ...form, ticketTiers: copy });
-                      }}
-                      className="col-span-12 px-3 py-2 rounded-lg bg-[#f6f4f2] text-xs text-[#232323] border border-[#232323]/12"
+                      value={form.subtitle}
+                      onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
+                      placeholder="Short editorial tagline"
+                      className="w-full px-3.5 py-2.5 rounded-xl glass-modal-input text-sm"
                     />
                   </div>
-                ))}
-              </div>
+                  <div>
+                    <label className="text-xs font-semibold text-white/75 block mb-1">Category *</label>
+                    <GlassSelect
+                      dark
+                      value={form.category}
+                      onChange={(val) => setForm({ ...form, category: val })}
+                      options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+                      placeholder="Select category"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-white/75 block mb-1">City *</label>
+                    <input
+                      value={form.city}
+                      onChange={(e) => {
+                        setForm({ ...form, city: e.target.value });
+                        setFormErrors((p) => ({ ...p, city: '' }));
+                      }}
+                      placeholder="Ahmedabad, Bengaluru..."
+                      className={`w-full px-3.5 py-2.5 rounded-xl glass-modal-input text-sm ${
+                        formErrors.city ? '!border-[#ff7b74]' : ''
+                      }`}
+                    />
+                    {formErrors.city && <p className="text-xs text-[#ff8b85] font-semibold mt-1">{formErrors.city}</p>}
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-white/75 block mb-1">Venue *</label>
+                    <input
+                      value={form.venue}
+                      onChange={(e) => {
+                        setForm({ ...form, venue: e.target.value });
+                        setFormErrors((p) => ({ ...p, venue: '' }));
+                      }}
+                      placeholder="Convention Center / Amphitheatre"
+                      className={`w-full px-3.5 py-2.5 rounded-xl glass-modal-input text-sm ${
+                        formErrors.venue ? '!border-[#ff7b74]' : ''
+                      }`}
+                    />
+                    {formErrors.venue && (
+                      <p className="text-xs text-[#ff8b85] font-semibold mt-1">{formErrors.venue}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-white/75 block mb-1">Start Date *</label>
+                    <input
+                      type="date"
+                      value={form.startDate}
+                      onChange={(e) => {
+                        setForm({ ...form, startDate: e.target.value });
+                        setFormErrors((p) => ({ ...p, startDate: '' }));
+                      }}
+                      className={`w-full px-3.5 py-2.5 rounded-xl glass-modal-input text-sm [color-scheme:dark] ${
+                        formErrors.startDate ? '!border-[#ff7b74]' : ''
+                      }`}
+                    />
+                    {formErrors.startDate && (
+                      <p className="text-xs text-[#ff8b85] font-semibold mt-1">{formErrors.startDate}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-white/75 block mb-1">Start Time</label>
+                    <input
+                      value={form.startTime}
+                      onChange={(e) => setForm({ ...form, startTime: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl glass-modal-input text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-white/75 block mb-1">End Time</label>
+                    <input
+                      value={form.endTime}
+                      onChange={(e) => setForm({ ...form, endTime: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl glass-modal-input text-sm"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-semibold text-white/75 block mb-1">
+                      Description * (min 20 chars)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={form.description}
+                      onChange={(e) => {
+                        setForm({ ...form, description: e.target.value });
+                        setFormErrors((p) => ({ ...p, description: '' }));
+                      }}
+                      placeholder="Describe speakers, format, and what attendees will experience..."
+                      className={`w-full px-3.5 py-2.5 rounded-xl glass-modal-input text-sm ${
+                        formErrors.description ? '!border-[#ff7b74]' : ''
+                      }`}
+                    />
+                    {formErrors.description && (
+                      <p className="text-xs text-[#ff8b85] font-semibold mt-1">{formErrors.description}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-white/75 block mb-1">Banner Image URL</label>
+                    <input
+                      value={form.bannerImage}
+                      onChange={(e) => {
+                        setForm({ ...form, bannerImage: e.target.value });
+                        setFormErrors((p) => ({ ...p, bannerImage: '' }));
+                      }}
+                      placeholder="https://... (optional)"
+                      className="w-full px-3.5 py-2.5 rounded-xl glass-modal-input text-sm"
+                    />
+                    {formErrors.bannerImage && (
+                      <p className="text-xs text-[#ff8b85] font-semibold mt-1">{formErrors.bannerImage}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-white/75 block mb-1">Or Upload Image</label>
+                    <label className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl glass-modal-sub border-dashed !border-[#f07446]/50 text-xs text-[#ff9f78] font-semibold cursor-pointer hover:bg-white/10 transition-colors">
+                      <Upload className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{bannerFile ? bannerFile.name : 'Choose JPG/PNG/WEBP'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => setBannerFile(e.target.files?.[0] || null)}
+                      />
+                    </label>
+                  </div>
+                </div>
 
-              <button
-                type="submit"
-                disabled={saving}
-                className="w-full py-3.5 rounded-full bg-[#232323] hover:bg-[#da352b] text-white font-bold text-sm cursor-pointer transition-colors"
-              >
-                {saving ? 'Saving Event...' : editingId ? 'Save Changes' : 'Submit Event'}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+                <div className="space-y-3 pt-3 border-t border-white/12">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold uppercase tracking-wider text-[#ff9f78]">Ticket Tiers</label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          ticketTiers: [
+                            ...form.ticketTiers,
+                            { name: 'VIP Pass', price: 1499, quantity: 50, perksText: 'Front Row, Networking' },
+                          ],
+                        })
+                      }
+                      className="px-3 py-1 rounded-full bg-white/10 hover:bg-[#f07446]/25 text-xs font-semibold text-[#ff9f78] cursor-pointer transition-colors"
+                    >
+                      + Add Tier
+                    </button>
+                  </div>
+                  {formErrors.tiers && <p className="text-xs text-[#ff8b85] font-semibold">{formErrors.tiers}</p>}
+
+                  {form.ticketTiers.map((tier, idx) => (
+                    <div key={idx} className="space-y-2 p-3.5 rounded-2xl glass-modal-sub">
+                      <div className="grid grid-cols-12 gap-2 items-end">
+                        <div className={form.ticketTiers.length > 1 ? 'col-span-5' : 'col-span-6'}>
+                          <span className="text-[10px] uppercase tracking-wider text-white/55 block mb-1">Tier Name</span>
+                          <input
+                            required
+                            placeholder="General Pass"
+                            value={tier.name}
+                            onChange={(e) => {
+                              const copy = [...form.ticketTiers];
+                              copy[idx].name = e.target.value;
+                              setForm({ ...form, ticketTiers: copy });
+                            }}
+                            className="w-full px-3 py-2 rounded-lg glass-modal-input text-xs"
+                          />
+                        </div>
+                        <div className="col-span-3">
+                          <span className="text-[10px] uppercase tracking-wider text-white/55 block mb-1">Price (₹)</span>
+                          <input
+                            type="number"
+                            min={0}
+                            required
+                            placeholder="499"
+                            value={tier.price}
+                            onChange={(e) => {
+                              const copy = [...form.ticketTiers];
+                              copy[idx].price = e.target.value;
+                              setForm({ ...form, ticketTiers: copy });
+                            }}
+                            className="w-full px-3 py-2 rounded-lg glass-modal-input text-xs tabular-nums"
+                          />
+                        </div>
+                        <div className="col-span-3">
+                          <span className="text-[10px] uppercase tracking-wider text-white/55 block mb-1">Seats</span>
+                          <input
+                            type="number"
+                            min={1}
+                            required
+                            placeholder="100"
+                            value={tier.quantity}
+                            onChange={(e) => {
+                              const copy = [...form.ticketTiers];
+                              copy[idx].quantity = e.target.value;
+                              setForm({ ...form, ticketTiers: copy });
+                            }}
+                            className="w-full px-3 py-2 rounded-lg glass-modal-input text-xs tabular-nums"
+                          />
+                        </div>
+                        {form.ticketTiers.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setForm({
+                                ...form,
+                                ticketTiers: form.ticketTiers.filter((_, i) => i !== idx),
+                              })
+                            }
+                            className="col-span-1 h-8 flex items-center justify-center rounded-lg bg-[#cf3f3a]/20 hover:bg-[#cf3f3a] text-[#ff8b85] hover:text-white cursor-pointer transition-colors"
+                            title="Remove tier"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        placeholder="Perks (comma separated)"
+                        value={tier.perksText}
+                        onChange={(e) => {
+                          const copy = [...form.ticketTiers];
+                          copy[idx].perksText = e.target.value;
+                          setForm({ ...form, ticketTiers: copy });
+                        }}
+                        className="w-full px-3 py-2 rounded-lg glass-modal-input text-xs"
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="w-full py-3.5 rounded-full bg-white hover:bg-[#ffe2d4] text-[#171411] font-semibold text-sm cursor-pointer transition-colors shadow-lg"
+                >
+                  {saving ? 'Saving Event...' : editingId ? 'Save Changes' : 'Submit Event'}
+                </button>
+              </form>
+            </div>
+        </div>,
+          document.body
+        )}
     </div>
   );
 }
